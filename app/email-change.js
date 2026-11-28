@@ -29,7 +29,7 @@ export function bindEmailChange({root,client,resolveUser,owner}){
   if(response.error){status.textContent=labels.invalid;return;}
   const current=await checkOwner();
   if(current.email?.toLowerCase()!==pending.toLowerCase()||!current.email_confirmed_at){inbox.value=inbox.value==='current'?'new':'current';status.textContent=labels.remaining;return;}
-  root.querySelector('[data-security-email]').value=current.email;root.querySelector('[data-security-email-status]').textContent='Email verified';
+  owner=current;root.querySelector('[data-security-email]').value=current.email;root.querySelector('[data-security-email-status]').textContent='Email verified';
   pending='';address.value='';form.hidden=true;status.textContent=labels.saved;open.focus();
  });};
  show();

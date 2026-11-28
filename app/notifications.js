@@ -33,7 +33,7 @@ export async function bindNotifications({client,resolveUser}){
    if(!await current()){forget();return;}
    if(!Array.isArray(result.data)||result.data.some(item=>item.account_id!==user.id)){records=[];acknowledged.clear();render();throw Error('Notification owner mismatch.');}
    records=result.data;render();
-  }catch{if(!active)return;const error=document.createElement('p');error.setAttribute('role','status');error.textContent=labels.unavailable;feed.replaceChildren(error);}finally{busy=false;markAll.disabled=!active||!records.some(item=>!item.read_at&&!acknowledged.has(item.id));}
+  }catch{if(!active)return;records=[];acknowledged.clear();render();const error=document.createElement('p');error.setAttribute('role','status');error.textContent=labels.unavailable;feed.replaceChildren(error);}finally{busy=false;markAll.disabled=!active||!records.some(item=>!item.read_at&&!acknowledged.has(item.id));}
  }
  await refresh();
  const poll=()=>setTimeout(async()=>{if(!active||!button.isConnected)return;if(document.visibilityState==='visible')await refresh();poll();},15000);poll();
