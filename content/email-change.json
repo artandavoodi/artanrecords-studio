@@ -4,6 +4,7 @@
   "newEmail": "New email address",
   "request": "Send verification codes",
   "code": "Verification code",
+  "inbox": "Code sent to",
   "digit": "Digit {digit} of {length}",
   "length": 8,
   "verify": "Verify code",

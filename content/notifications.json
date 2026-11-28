@@ -1,0 +1,8 @@
+{
+  "title": "Notifications",
+  "close": "Close notifications",
+  "markAll": "Mark all as read",
+  "marking": "Updating notifications",
+  "unavailable": "Notifications could not be loaded. Close and reopen to retry.",
+  "readFailed": "Notifications could not be marked as read. Try again."
+}
