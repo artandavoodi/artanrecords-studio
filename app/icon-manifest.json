@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/control-center",
-  "revision": "1fed4c103b59de0fb1b315bc3dbdfdf611512d49",
+  "revision": "943fcb21854168a5a9cbd7bf123f99edfe5b3c5e",
   "files": {
     "placeholder": "66770a0371775d520805ebe4951c4937c4df7ddfa635b1f5e2fa4fbfc05eb92b",
     "signature-default": "d525fd4e61d73bcc19b4ee7b747473edc24b2abd5d67a07c4c6907550684d4cf",
@@ -124,7 +124,7 @@
     "google": "506bdde11ce45da4c9a4f85ea36b82f8a8d16fb0e4dc3c88c84cb540cbe058cf",
     "password": "b42e4367a92bc54a9639c95f2e35e0eaa3f6c237b3d8efc9546509735d6aba7e",
     "account": "4913e5db3f1332b04ac0723740225c3a0c229431a74370cd77e95b5df4db880a",
-    "profile": "3603dfb3d4683fce09176bd7b6a5969657796cd05b8906d4e146f4e888d58ad7",
+    "profile": "077e5753b3a8b23d7c4a4cd744fd3d8929dbf57701bd2a20b19c0f16134fb43d",
     "visibility-on": "d499bf0b785f4a5910794a4fc77e9a975592d21c022117ad906aeb67b1aad3e7",
     "visibility-off": "655bfe844eb290946a3fb9622fc8ca5433ca261b1c3531346442c6b1b6d7e190",
     "search": "abdb05666a80bc2e391b0b76baa70210d595a5c027ee4b8f451aac6234d883d5",
@@ -291,7 +291,7 @@
     "google": true,
     "password": true,
     "account": true,
-    "profile": true,
+    "profile": false,
     "visibility-on": true,
     "visibility-off": true,
     "search": true,

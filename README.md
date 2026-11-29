@@ -10,9 +10,13 @@ contact links live in Help Center.
 Subscription & billing remains implemented but hidden through its configured
 visibility flag, including direct hashes and keyboard navigation.
 Account email is displayed as output; changes use the existing verified email
-change flow. Phone entry reuses the country calling-code registry and validator;
+change flow through the adjacent edit icon. Sign out is a borderless text-and-icon
+action using the shared destructive palette token. Phone entry reuses the country calling-code registry and validator;
 it is contact data, not SMS verification. Private document and tax collection
 requires a separately tested backend review service before it can be enabled.
+The dedicated Artist profile icon is registered separately from Account and
+remains marked pending artwork; both use the same global icon dimensions.
+Agreement tabs provide their own context without repeated panel headings.
 
 Home separates Overview, Shortcuts and Access. Recent drafts are owner-scoped;
 Settings > Overview controls shortcut visibility and order using the existing

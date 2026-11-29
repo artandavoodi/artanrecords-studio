@@ -41,6 +41,8 @@ test('Account is standalone and Help Center is last without a workspace footer',
  await expect(page.locator('.studio-settings-navigation')).toHaveCount(0);
  await expect(page.locator('#studio-workspace-navigation a[aria-current=page]')).toHaveAttribute('href','/account/manage/');
  await expect(page.locator('#studio-workspace-navigation a[href="/account/manage/"] img')).toHaveAttribute('src','/app/icons/account.svg');
+ await expect(page.locator('#studio-workspace-navigation a[href="/profile/"] img')).toHaveAttribute('data-artwork-status','pending');
+ if(page.viewportSize().width>1024){const sizes=await page.locator('#studio-workspace-navigation .studio-icon').evaluateAll(icons=>icons.map(icon=>{const box=icon.getBoundingClientRect();return [box.width,box.height];}));expect(sizes.every(size=>Math.abs(size[0]-sizes[0][0])<1&&Math.abs(size[1]-sizes[0][1])<1)).toBe(true);}
  await page.screenshot({path:test.info().outputPath('standalone-account.png')});
  await page.goto('/settings/');
  await expect(page.locator('[data-settings-tab=security],[data-account-page]')).toHaveCount(0);
@@ -198,13 +200,14 @@ test('agreement headers keep compact controls aligned and previous requests out 
  await page.route('**/rest/v1/studio_agreement_intake_requests*',route=>route.fulfill({json:[{id,status:'approved',rehearsal:false,current_version_id:id,created_at:'2026-11-02T10:00:00Z'},{id:'previous-request',status:'closed',rehearsal:false,current_version_id:null,created_at:'2026-11-01T10:00:00Z'}]}));
  await page.route('**/rest/v1/studio_agreement_intake_versions*',route=>route.fulfill({json:{details:{recipient_type:'individual',legal_name:'Reviewed Person',artist_name:'Artist'},reply_email:user.email}}));
  await signInFixture(page);await page.goto('/agreements/#contract-details');await expect(page.locator('[data-intake-form]')).toBeVisible();await expect(page.locator('.studio-page-header p')).toHaveCount(0);
- const header=page.locator('.studio-agreement-toolbar').filter({has:page.getByRole('heading',{name:'Legal identity',exact:true})}),refresh=header.getByRole('button',{name:'Refresh details',exact:true}),more=header.getByRole('button',{name:'More',exact:true});
+ const header=page.locator('[data-agreement-intake] > .studio-agreement-toolbar'),refresh=header.getByRole('button',{name:'Refresh details',exact:true}),more=header.getByRole('button',{name:'More',exact:true});
+ await expect(header.locator('h2')).toHaveCount(0);
  await expect(refresh).toHaveText('');await expect(more).toHaveText('');await expect(refresh).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  const contentBounds=await page.locator('.studio-platform-content > .studio-surface').boundingBox(),formBounds=await page.locator('[data-intake-form]').boundingBox();expect(Math.abs(contentBounds.x-formBounds.x)).toBeLessThan(2);expect(Math.abs(contentBounds.width-formBounds.width)).toBeLessThan(2);
- const positions=await header.evaluate(el=>{const h=el.querySelector('h2').getBoundingClientRect(),buttons=[...el.querySelectorAll('button')].map(x=>x.getBoundingClientRect());return {centres:buttons.map(x=>Math.abs((x.top+x.bottom-h.top-h.bottom)/2)),right:Math.abs(buttons.at(-1).right-el.getBoundingClientRect().right),overflow:document.documentElement.scrollWidth>innerWidth};});expect(positions.centres.every(delta=>delta<2)).toBe(true);expect(positions.right).toBeLessThan(2);expect(positions.overflow).toBe(false);
+ const positions=await header.evaluate(el=>{const h=el.getBoundingClientRect(),buttons=[...el.querySelectorAll('button')].map(x=>x.getBoundingClientRect());return {centres:buttons.map(x=>Math.abs((x.top+x.bottom-h.top-h.bottom)/2)),right:Math.abs(buttons.at(-1).right-h.right),overflow:document.documentElement.scrollWidth>innerWidth};});expect(positions.centres.every(delta=>delta<2)).toBe(true);expect(positions.right).toBeLessThan(2);expect(positions.overflow).toBe(false);
  await expect(page.locator('[data-intake-status]')).toHaveAttribute('data-intake-state','approved');if(test.info().project.name==='chromium-desktop')await page.screenshot({path:'/tmp/studio-agreement-centered.png'});const history=page.locator('[data-intake-history]');await expect(history).not.toHaveAttribute('open','');await expect(history.locator('[data-intake-list] > div')).toHaveCount(1);await history.locator('summary').click();await expect(history.locator('[data-intake-list]')).toContainText('Request closed');
- const headingSize=await header.locator('h2').evaluate(el=>getComputedStyle(el).fontSize);await page.getByRole('tab',{name:'Review & sign',exact:true}).click();await expect(page.locator('[data-signing-rehearsal] > .studio-agreement-toolbar')).toBeVisible();await expect(page.locator('[data-signing-rehearsal] > .studio-agreement-toolbar button')).toHaveAttribute('aria-label','Refresh documents');
- await page.getByRole('tab',{name:'Help',exact:true}).click();const help=page.locator('[aria-label="Agreement help"] h2');await expect(help).toHaveCSS('font-size',headingSize);await page.screenshot({path:test.info().outputPath('agreement-help-layout.png')});
+ await page.getByRole('tab',{name:'Review & sign',exact:true}).click();await expect(page.locator('[data-signing-rehearsal] > .studio-agreement-toolbar')).toBeVisible();await expect(page.locator('[data-signing-rehearsal] > .studio-agreement-toolbar button')).toHaveAttribute('aria-label','Refresh documents');await expect(page.locator('[data-signing-rehearsal] > .studio-agreement-toolbar h2')).toHaveCount(0);
+ await page.getByRole('tab',{name:'Help',exact:true}).click();await expect(page.locator('[aria-label="Agreement help"] h2')).toHaveCount(0);await page.screenshot({path:test.info().outputPath('agreement-help-layout.png')});
 });
 test('workspace content has equal side margins outside the navigation rail',async({page})=>{
  await mockBackend(page);await signInFixture(page);
@@ -220,10 +223,13 @@ test('Account displays email and saves a country-coded phone without claiming ve
  await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
  await expect(root.locator('output[data-security-email]')).toHaveText(user.email);
  await expect(root.locator('input[data-security-email]')).toHaveCount(0);
+ const emailSpacing=await root.evaluate(el=>{const email=el.querySelector('[data-security-email]').getBoundingClientRect(),edit=el.querySelector('[data-email-change-open]').getBoundingClientRect();return {gap:edit.left-email.right,vertical:Math.abs(edit.top+edit.height/2-email.top-email.height/2)};});expect(emailSpacing.gap).toBeGreaterThan(0);expect(emailSpacing.gap).toBeLessThan(32);expect(emailSpacing.vertical).toBeLessThan(2);
+ await expect(root.getByRole('button',{name:'Save contact number',exact:true})).toBeDisabled();
  await root.getByLabel('Country code',{exact:true}).selectOption('HR');
  await root.getByLabel('Contact phone number',{exact:true}).fill('0911234567');
- await root.getByRole('button',{name:'Save',exact:true}).click();
- await expect(page.getByText('Account information saved.',{exact:true})).toBeVisible();
+ await root.getByRole('button',{name:'Save contact number',exact:true}).click();
+ await expect(page.getByText('Contact number saved.',{exact:true})).toBeVisible();
+ await expect(root.getByRole('button',{name:'Save contact number',exact:true})).toBeDisabled();
  expect(requests.findLast(request=>request.path.endsWith('/studio_profiles')&&request.method==='POST').body).toMatchObject({id,contact_phone:'+385911234567'});
  expect(requests.some(request=>request.path.endsWith('/verify'))).toBe(false);
  await expect(root.locator('[data-security-phone-status]')).toContainText('not available');

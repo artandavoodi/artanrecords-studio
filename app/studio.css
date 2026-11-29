@@ -143,7 +143,11 @@ body:has(.studio-account-request-dialog[open]) { overflow:hidden; }
 .studio-biography-field .ui-character-counter { position:absolute; inset-inline-end:var(--spacing-sm); inset-block-end:var(--spacing-sm); }
 .studio-account a { text-decoration:none; font-weight:inherit; }
 .studio-account .ui-password-field__toggle { padding:0; min-block-size:var(--password-field-toggle-size); background:transparent; }
-:is(.studio-account,.studio-settings) .studio-signout { background:transparent; color:var(--color-primary7); }
+.studio-signout.ui-button { background:transparent; border:0; color:var(--color-primary7); justify-self:start; padding-inline:0; }
+.studio-account-email { display:flex; align-items:center; gap:var(--spacing-md); }
+.studio-account-email-field { display:grid; gap:var(--account-content-gap-xs); min-inline-size:0; }
+.studio-account-email output { min-inline-size:0; overflow-wrap:anywhere; }
+.studio-account-email-field p { margin:0; }
 .studio-signout-icon { background:currentColor; mask:url('/app/icons/signout.svg') center / contain no-repeat; -webkit-mask:url('/app/icons/signout.svg') center / contain no-repeat; }
 .studio-account button:disabled { opacity:var(--state-opacity-low); cursor:not-allowed; }
 .studio-account button:not(.studio-photo-action):hover:not(:disabled),.studio-account button:not(.studio-photo-action):focus-visible { opacity:var(--hover-opacity-strong); outline:none; }

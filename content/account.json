@@ -133,7 +133,7 @@
     "sharedIdentity": ""
   },
   "unavailable": "Studio accounts are being prepared. Sign-in is not available yet.",
-  "phoneNotice": "Phone verification is not available yet. No verification text has been sent.",
+  "phoneNotice": "Phone verification is not available yet.",
   "placeholderIcon": "core/commerce/shopping/collection-placeholder.svg",
   "effectiveDate": "2026-10-19",
   "icons": {
@@ -258,7 +258,7 @@
     "google": "layers/website/auth/signin/google-signin.svg",
     "password": "core/identity/password/password.svg",
     "account": "core/identity/account/account.svg",
-    "profile": "core/identity/profile/profile.svg",
+    "profile": "core/identity/profile/artist-profile.svg",
     "visibility-on": "core/identity/access/visibility-on.svg",
     "visibility-off": "core/identity/access/visibility-off.svg",
     "search": "core/actions/search/search.svg",
