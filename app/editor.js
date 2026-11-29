@@ -47,7 +47,7 @@ export async function bindArtistEditor({client,resolveUser}){
   panel.getBoundingClientRect();layout.dataset.toolsOpen=String(open);tools.setAttribute('aria-expanded',String(open));
   if(!open){panel.inert=true;panel.setAttribute('aria-hidden','true');panel.getBoundingClientRect();Promise.all([...layout.getAnimations(),...panel.getAnimations()].map(animation=>animation.finished.catch(()=>{}))).then(()=>{if(version===drawerVersion&&layout.dataset.toolsOpen!=='true')panel.hidden=true;});}
  };
- const setFocus=active=>{root.dataset.focus=String(active);focus.setAttribute('aria-pressed',String(active));focus.setAttribute('aria-label',active?'Exit focus mode':'Enter focus mode');focus.title=focus.getAttribute('aria-label');};
+ const setFocus=active=>{root.dataset.focus=String(active);focus.setAttribute('aria-pressed',String(active));focus.setAttribute('aria-label',active?'Exit focus mode':'Enter focus mode');focus.dataset.label=focus.getAttribute('aria-label');};
  for(const button of root.querySelectorAll('[data-editor-context]'))button.onclick=()=>showContext(button.dataset.editorContext);
  focus.addEventListener('click',()=>setFocus(root.dataset.focus!=='true'));
  tools.addEventListener('click',()=>{const opening=layout.dataset.toolsOpen!=='true';if(opening)showContext('name');else setTools(false);});
@@ -66,10 +66,10 @@ export async function bindArtistEditor({client,resolveUser}){
  const response=await client.from('studio_artist_handles').select('approved_username').eq('account_id',owner.id).maybeSingle();
  if((await resolveUser(client).catch(()=>null))?.id!==owner.id)return;
  const username=response.data?.approved_username;
- if(response.error||!username||!/^[a-z0-9][a-z0-9.]{1,30}[a-z0-9]$/.test(username)){status.textContent='An approved username and published artist page are needed for the design preview.';return;}
+ if(response.error||!username||!/^[a-z0-9][a-z0-9.]{1,30}[a-z0-9]$/.test(username)){status.textContent=response.error?'Your artist page could not be checked. Please refresh.':'';root.querySelector('[data-editor-empty-message]').textContent=response.error?'Preview unavailable.':'Set up your artist page to start designing.';root.querySelector('[data-editor-setup]').hidden=Boolean(response.error);return;}
  const publication=await client.from('studio_artist_pages').select('username').eq('username',username).maybeSingle();
  if(publication.error||!publication.data){
-  status.textContent=publication.error?'Your artist page could not be checked. Please refresh.':'Publish your artist profile to start the design preview.';
+  status.textContent=publication.error?'Your artist page could not be checked. Please refresh.':'';
   root.querySelector('[data-editor-empty-message]').textContent=publication.error?'Preview unavailable.':'Your artist page is not published yet.';
   root.querySelector('[data-editor-setup]').hidden=Boolean(publication.error);return;
  }

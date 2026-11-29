@@ -1,6 +1,7 @@
 import appearance from '../content/appearance.json' with {type:'json'};
 import account from '../content/account.json' with {type:'json'};
 import plans from '../assets/data/studio-plans.json' with {type:'json'};
+import platform from '../content/platform.json' with {type:'json'};
 import {hasProAccess,hasStudioAccess} from './subscriptions.js';
 export function partnershipSummary(application,evidence=[],now=Date.now()){
  const tiers=['silver','gold','platinum'];
@@ -11,9 +12,11 @@ export function partnershipSummary(application,evidence=[],now=Date.now()){
 }
 export async function bindOverview({client,resolveUser}){
  const root=document.querySelector('[data-studio-overview]');if(!root||!client)return;
+ const recent=root.querySelector('[data-home-recent]'),recentStatus=root.querySelector('[data-home-recent-status]');
+ const loadRecent=async user=>{try{const response=await client.from('studio_release_drafts').select('id,title').eq('account_id',user.id).order('created_at',{ascending:false}).limit(3);if(response.error)throw response.error;if((await resolveUser(client))?.id!==user.id)return;recent.replaceChildren();for(const draft of response.data||[]){const link=document.createElement('a');link.className='ui-button';link.textContent=draft.title;link.href='/releases/?draft='+encodeURIComponent(draft.id)+'#release-drafts';recent.append(link);}recentStatus.textContent=recent.childElementCount?'':platform.overview.recentEmpty;}catch{recentStatus.textContent='Release drafts could not be loaded.';}};
  try{const user=await resolveUser(client);if(!user)return;
   const now=new Date().toISOString();
-  const [application,access,evidence]=await Promise.all([client.from('studio_artist_applications').select('status,approved_tier,requested_tier').eq('account_id',user.id).maybeSingle(),client.rpc('studio_subscription_status'),client.from('studio_included_access').select('partnership_tier,verified_at,signed_at,starts_at,ends_at,revoked_at').eq('account_id',user.id).is('revoked_at',null).lte('verified_at',now).lte('signed_at',now).lte('starts_at',now).gt('ends_at',now)]);
+  const [application,access,evidence]=await Promise.all([client.from('studio_artist_applications').select('status,approved_tier,requested_tier').eq('account_id',user.id).maybeSingle(),client.rpc('studio_subscription_status'),client.from('studio_included_access').select('partnership_tier,verified_at,signed_at,starts_at,ends_at,revoked_at').eq('account_id',user.id).is('revoked_at',null).lte('verified_at',now).lte('signed_at',now).lte('starts_at',now).gt('ends_at',now),loadRecent(user)]);
   if((await resolveUser(client))?.id!==user.id)return;
   if(evidence.error||application.error)throw Error('Your partnership could not be verified.');const summary=partnershipSummary(application.data,evidence.data);
   root.querySelector('[data-overview-tier]').textContent=summary.label;if(summary.tier)root.querySelector('.studio-overview-membership').dataset.partnershipTier=summary.tier;

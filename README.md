@@ -1,5 +1,38 @@
 # Artanrecords Studio
 
+## Guided workspace and invitation-only sign-in - 2026-11-29
+
+The workspace has no copyright footer; the separately owned invitation reader
+keeps its document footer. Help Center follows Settings, with a direct Account
+shortcut below it. Guidance and label contact links live in Help Center.
+Subscription & billing remains implemented but hidden through its configured
+visibility flag, including direct hashes and keyboard navigation.
+Account email is displayed as output; changes use the existing verified email
+change flow. Phone entry reuses the country calling-code registry and validator;
+it is contact data, not SMS verification. Private document and tax collection
+requires a separately tested backend review service before it can be enabled.
+
+Home separates Overview, Shortcuts and Access. Recent drafts are owner-scoped;
+Settings > Overview controls shortcut visibility and order using the existing
+private preference service. Navigation uses the registered Home vector and keeps
+the collapsed toggle gap equal to the gap between navigation groups.
+
+Release preparation starts with Single, EP or Album, then Details, Artwork,
+Tracks and Review. The existing metadata, artwork and master-upload services stay
+authoritative. Saving is private; submitting creates a review revision, not a
+delivery or publication. Distribution, financial reporting and payouts remain
+unconnected. The editor keeps preview and tool scrolling within a bounded canvas;
+its icon controls consume the canonical top-label tooltip primitive.
+
+`content/account.json.authentication` controls public signup and Google visibility.
+Both are hidden for the current invitation-only rollout, not deleted. Password
+sign-in, recovery and the approved agreement activation handoff remain available.
+These presentation flags do not replace backend workspace admission or change
+the underlying shared account identity. Sign-in copy is Studio-specific.
+GitHub validation runs all Chromium views on Linux and all WebKit views on macOS.
+CI's loopback-only static server serves the built checkout; local previews are
+not replaced or reused by that job. Failure traces contain synthetic test records.
+
 ## Revenue Shares and Domains - 2026-11-01
 
 Business navigation and the `/shares/` page both use **Revenue Shares**.

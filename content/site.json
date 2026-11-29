@@ -26,7 +26,7 @@
       "url": "/account/"
     },
     {
-      "label": "Overview",
+      "label": "Home",
       "url": "/"
     },
     {
@@ -40,6 +40,7 @@
   ],
   "footer": [],
   "pages": [
+    {"path":"/help/","title":"Help Center","showDescription":false,"description":"Guidance and support for your Studio.","category":"Account","indexable":false,"sections":[{"id":"guides","title":"Guides","paragraphs":[],"links":[{"label":"Release preparation","url":"https://docs.artanrecords.com/release-workflow/"},{"label":"Artist guidance","url":"https://docs.artanrecords.com/"}]},{"id":"account-help","title":"Your account","paragraphs":[],"links":[{"label":"Sign-in and password","url":"/settings/#security"},{"label":"Privacy preferences","url":"/settings/#privacy"}]},{"id":"contact","title":"Contact","paragraphs":[],"links":[{"label":"Contact Artanrecords","url":"https://artanrecords.com/contact/"}]}]},
     {"path":"/shares/","title":"Revenue Shares","description":"Manage private contributors, contribution roles, proposed revenue shares, invitations and agreement versions.","category":"Business","indexable":false,"sections":[{"id":"guidance","title":"Contributors, credits and proposed shares","paragraphs":["Credits and financial entitlements are separate. Review invitations, scope, Project Artist Pool percentages, immutable terms and audit history. Accepting a proposal is not a signed agreement or an active payment share."]}]},
     {"path":"/gallery/","title":"Gallery","description":"Manage private photographs, collections, captions and selected public images.","category":"Workspace","indexable":false,"sections":[]},
     {"path":"/projects/","title":"Projects","description":"Manage project descriptions, credits, images and publication choices.","category":"Workspace","indexable":false,"sections":[]},
@@ -97,7 +98,7 @@
       "path": "/",
       "indexable": true,
       "title": "Artanrecords Studio",
-      "heading": "Overview",
+      "heading": "Home",
       "description": "Manage your private artist profile with Artanrecords. Explore guidance for release preparation, agreements and reporting.",
       "application": {
         "@type": "SoftwareApplication",
@@ -105,15 +106,16 @@
         "url": "https://studio.artanrecords.com/",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web browser",
-        "description": "Artist account and private-profile management for Artanrecords. Release reporting, payments, payouts and signing are not active."
+        "description": "Invited artist workspace for profiles, release preparation and agreements. Financial reporting, distribution and payouts are not connected."
       },
-      "status": "Artist accounts available · Financial services not active",
+      "status": "Artist access by invitation · Financial services not active",
       "sections": []
     },
     {
       "path": "/releases/",
       "title": "Releases",
-      "description": "Prepare release and track information in a private draft. Submission, file delivery and publication require a separate review.",
+      "description": "Prepare your music for label review.",
+      "showDescription": false,
       "category": "Workspace",
       "sections": [
         {

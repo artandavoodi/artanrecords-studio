@@ -18,6 +18,7 @@
     "google": true,
     "phone": false
   },
+  "authentication":{"signupVisible":false,"googleVisible":false},
   "workspace": {
     "submissions": false,
     "contracts": false,
@@ -129,7 +130,7 @@
     "profile": "Artist profile",
     "search": "Search Studio",
     "checking": "Checking your account...",
-    "sharedIdentity": "Use the same email and password as Artan Store. Your Studio artist profile is separate; signing in does not approve an artist agreement."
+    "sharedIdentity": ""
   },
   "unavailable": "Studio accounts are being prepared. Sign-in is not available yet.",
   "phoneNotice": "Phone verification is not available yet. No verification text has been sent.",
@@ -232,6 +233,7 @@
     "x": "system/social/x.svg",
     "notifications": "core/system/notifications/bell.svg",
     "dashboard": "core/navigation/dashboard/dashboard.svg",
+    "home": "core/navigation/primary/home.svg",
     "release": "layers/software/releases/release.svg",
     "analytics": "core/system/analytics/analytics.svg",
     "finance": "core/commerce/finance/finance.svg",

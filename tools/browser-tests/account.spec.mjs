@@ -5,11 +5,12 @@ const id='92000000-0000-0000-0000-000000000001';
 const user={id,aud:'authenticated',role:'authenticated',email:'artist@example.test',email_confirmed_at:'2026-10-20T00:00:00Z',created_at:'2026-10-20T00:00:00Z',app_metadata:{provider:'email'},user_metadata:{full_name:'Test artist'}};
 const access=[{alg:'HS256',typ:'JWT'},{sub:id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600},'test-signature'].map(value=>Buffer.from(typeof value==='string'?value:JSON.stringify(value)).toString('base64url')).join('.');
 const session={access_token:access,refresh_token:'test-refresh-not-a-real-credential',token_type:'bearer',expires_in:3600,user};
-test('signed-out workspace routes show signup without mounting tools or requesting private records',async({page})=>{
+test('signed-out workspace routes show sign-in without mounting tools or requesting private records',async({page})=>{
  const requests=await mockBackend(page);
  for(const path of ['/settings/','/editor/','/shares/','/gallery/','/']){
-  await page.goto(path);await expect(page).toHaveURL(/\/account\/\?mode=signup$/);
-  await expect(page.locator('#account-title')).toHaveText('Create account');
+  await page.goto(path);await expect(page).toHaveURL(/\/account\/\?mode=login$/);
+  await expect(page.locator('#account-title')).toHaveText('Sign in');
+  await expect(page.locator('[data-auth-action=signup]')).toBeHidden();await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeHidden();
   await expect(page.locator('[data-auth-form]')).toBeVisible();
   await expect(page.locator('[data-platform-layout],[data-settings-tab],[data-artist-editor]')).toHaveCount(0);
   await expect(page.locator('[data-menu-toggle]')).toBeHidden();
@@ -23,6 +24,28 @@ test('first-visit consent persists an explicit choice and cannot be dismissed as
  await page.reload();await expect(page.locator('#account-dialog')).toBeVisible();await expect(consent).toHaveAttribute('aria-hidden','true');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('neuroartan.cookieConsent')).preferences['experience-preferences'])).toBe(true);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('neuroartan.cookieConsent')).preferences['analytics-performance'])).toBe(false);
+});
+test('Help Center follows Settings and Account opens security without a workspace footer',async({page})=>{
+ await mockBackend(page);await signInFixture(page);await page.goto('/help/');
+ await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
+ await expect(page.getByRole('heading',{name:'Help Center',exact:true})).toBeVisible();
+ await expect(page.locator('.studio-footer')).toHaveCount(0);
+ await expect(page.locator('main a[href="https://artanrecords.com/contact/"]')).toBeVisible();
+ await page.screenshot({path:test.info().outputPath('help-center.png')});
+ const links=page.locator('#studio-workspace-navigation a');
+ expect((await links.allTextContents()).slice(-3)).toEqual(['Settings','Help Center','Account']);
+ await page.goto('/settings/#security');
+ await expect(page.locator('[data-settings-panel=security]')).toBeVisible();
+});
+test('subscription billing stays hidden even through a direct settings link',async({page})=>{
+ await mockBackend(page);await signInFixture(page);await page.goto('/settings/#subscription');
+ await expect(page.locator('[data-settings-tab=subscription]')).toBeHidden();
+ await expect(page.locator('[data-settings-panel=subscription]')).toBeHidden();
+ await expect(page.locator('[data-settings-panel=appearance]')).toBeVisible();
+ await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
+ await page.locator('[data-settings-tab=appearance]').focus();
+ await page.keyboard.press('End');
+ await expect(page.locator('[data-settings-tab=connections]')).toBeFocused();
 });
 test('Privacy uses category switches and the Settings divider spans its surface',async({page})=>{
  await mockBackend(page);await signInFixture(page);await page.goto('/settings/#privacy');
@@ -73,8 +96,7 @@ test('named themes survive sign-out and keep authentication fields and destructi
   await expect(signout).toHaveCSS('color','rgb(255, 85, 85)');await expect(signout.locator('.studio-signout-icon')).toHaveCSS('background-color','rgb(255, 85, 85)');await expect(signout.locator('.studio-signout-icon')).toHaveCSS('filter','none');await signout.click();
   await expect(page).toHaveURL(/\/account\/$/);await expect(page.locator('#account-dialog')).toBeVisible();await expect(page.locator('html')).toHaveAttribute('data-partnership-theme',label.toLowerCase());
   await expect(page.locator('[data-auth-form] [name=email]')).toHaveCSS('background-color',fill);await expect(page.locator('[data-auth-form] [name=password]')).toHaveCSS('background-color',fill);
-  await page.locator('[data-auth-action=signup]').click();await expect(page.locator('[data-auth-form] [name=password]')).toHaveCSS('background-color',fill);
-  await page.locator('[data-auth-action=signin]').click();await signInFixture(page);
+  await expect(page.locator('[data-auth-action=signup]')).toBeHidden();await expect(page.locator('[data-auth-form] [name=password]')).toHaveCSS('background-color',fill);await signInFixture(page);
  }
 });
 for(const tier of ['silver','gold','platinum'])test('activated '+tier+' agreement restores its default theme from account preferences',async({page})=>{
@@ -106,14 +128,14 @@ test('founder-sponsored artist access is not shown as a partnership or paid subs
 test('overview shows approved tier separately from active software access',async({page})=>{
  await mockBackend(page);const dialog=await openAccount(page);await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();await expect(page.locator('[data-profile-form]')).toBeVisible();
  await page.route('**/rest/v1/studio_artist_applications*',route=>route.fulfill({json:{status:'approved',approved_tier:'gold',requested_tier:'gold'}}));
- await page.goto('/');await expect(page.locator('[data-overview-tier]')).toHaveText('Gold');await expect(page.locator('[data-overview-access]')).toHaveText('Studio Pro included');await expect(page.locator('[data-overview-entitlement]')).toHaveCount(0);await expect(page.locator('[data-partnership-icon=gold]')).toBeVisible();await expect(page.locator('[data-studio-overview]')).not.toContainText('Plans and partnerships');await expect(page.locator('[data-studio-overview]')).not.toContainText('/month');expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+ await page.goto('/');await page.getByRole('tab',{name:'Access',exact:true}).click();await expect(page.locator('[data-overview-tier]')).toHaveText('Gold');await expect(page.locator('[data-overview-access]')).toHaveText('Studio Pro included');await expect(page.locator('[data-overview-entitlement]')).toHaveCount(0);await expect(page.locator('[data-partnership-icon=gold]')).toBeVisible();await expect(page.locator('[data-studio-overview]')).not.toContainText('Plans and partnerships');await expect(page.locator('[data-studio-overview]')).not.toContainText('/month');expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
 });
 for(const [tier,plan,label] of [['silver','studio','Studio'],['gold','studio-pro','Studio Pro'],['platinum','studio-pro','Studio Pro']])test('active '+tier+' agreement determines overview without a legacy application',async({page})=>{
  await mockBackend(page);await signInFixture(page);
  await page.route('**/rest/v1/studio_artist_applications*',route=>route.fulfill({json:null}));
  await page.route('**/rest/v1/studio_included_access*',route=>route.fulfill({json:[{partnership_tier:tier,signed_at:'2026-01-01T00:00:00Z',verified_at:'2026-01-02T00:00:00Z',starts_at:'2026-01-02T00:00:00Z',ends_at:'2099-01-01T00:00:00Z',revoked_at:null}]}));
  await page.route('**/rpc/studio_subscription_status',route=>route.fulfill({json:{plan,status:'active',entitled:true,period_ends_at:'2099-01-01T00:00:00Z',entitlement_source:'PARTNERSHIP_INCLUDED'}}));
- await page.goto('/');await expect(page.locator('[data-overview-tier]')).toHaveText(tier[0].toUpperCase()+tier.slice(1));await expect(page.locator('[data-overview-partnership]')).toHaveCount(0);await expect(page.locator('[data-overview-access]')).toHaveText(label+' active');await expect(page.locator('[data-overview-entitlement]')).toHaveCount(0);await expect(page.locator('[data-partnership-icon='+tier+']')).toBeVisible();await expect(page.locator('.studio-page-header p')).toHaveCount(0);
+ await page.goto('/');await page.getByRole('tab',{name:'Access',exact:true}).click();await expect(page.locator('[data-overview-tier]')).toHaveText(tier[0].toUpperCase()+tier.slice(1));await expect(page.locator('[data-overview-partnership]')).toHaveCount(0);await expect(page.locator('[data-overview-access]')).toHaveText(label+' active');await expect(page.locator('[data-overview-entitlement]')).toHaveCount(0);await expect(page.locator('[data-partnership-icon='+tier+']')).toBeVisible();await expect(page.locator('.studio-page-header p')).toHaveCount(0);
 });
 test('connectors color verified catalogue services without activating reporting and themes sync privately',async({page})=>{
  await mockBackend(page);const dialog=await openAccount(page);await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();await expect(page.locator('[data-profile-form]')).toBeVisible();
@@ -184,13 +206,29 @@ test('workspace content has equal side margins outside the navigation rail',asyn
   expect(Math.abs(geometry.left-geometry.right)).toBeLessThan(2);expect(geometry.overflow).toBe(false);
  }
 });
+test('Account displays email and saves a country-coded phone without claiming verification',async({page})=>{
+ const requests=await mockBackend(page);await signInFixture(page);await page.goto('/settings/#security');
+ const root=page.locator('[data-account-security]');
+ await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
+ await expect(root.locator('output[data-security-email]')).toHaveText(user.email);
+ await expect(root.locator('input[data-security-email]')).toHaveCount(0);
+ await root.getByLabel('Country code',{exact:true}).selectOption('HR');
+ await root.getByLabel('Contact phone number',{exact:true}).fill('0911234567');
+ await root.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(page.getByText('Account information saved.',{exact:true})).toBeVisible();
+ expect(requests.findLast(request=>request.path.endsWith('/studio_profiles')&&request.method==='POST').body).toMatchObject({id,contact_phone:'+385911234567'});
+ expect(requests.some(request=>request.path.endsWith('/verify'))).toBe(false);
+ await expect(root.locator('[data-security-phone-status]')).toContainText('not available');
+ await page.screenshot({path:test.info().outputPath('account-contact.png')});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+});
 test('email changes require verification and preserve the existing address until both codes are accepted',async({page})=>{
  await mockBackend(page);let current={...user},requested,checks=0,releaseCodes;const codesReady=new Promise(resolve=>releaseCodes=resolve);
  await page.route('**/auth/v1/user*',async route=>{if(route.request().method()==='PUT'){requested=route.request().postDataJSON();await codesReady;return route.fulfill({json:{...current,new_email:requested.email}});}return route.fulfill({json:current});});
  await page.route('**/auth/v1/verify',route=>{const payload=route.request().postDataJSON();expect(payload.type).toBe('email_change');checks++;const expected=payload.token==='87654321'?'changed@example.test':user.email;if(payload.token==='00000000'||payload.email!==expected)return route.fulfill({status:403,json:{code:'otp_expired',msg:'Expired or wrong inbox'}});if(payload.token==='12345678')return route.fulfill({json:{msg:'Confirmation accepted',code:'200'}});current={...current,email:requested.email};return route.fulfill({json:{...session,user:current}});});
- await signInFixture(page);await page.goto('/settings/#security');await page.getByRole('button',{name:'Change email',exact:true}).click();const form=page.locator('[data-email-change]');await form.locator('[name=email]').fill('changed@example.test');await form.getByRole('button',{name:'Send verification codes',exact:true}).click();const loading=page.getByRole('status',{name:'Checking email change',exact:true});await expect(loading.locator('.ui-loader-circle')).toBeVisible();const alignment=await loading.evaluate(el=>{const parent=el.getBoundingClientRect(),spinner=el.firstElementChild.getBoundingClientRect();return Math.abs(parent.x+parent.width/2-spinner.x-spinner.width/2);});expect(alignment).toBeLessThan(2);releaseCodes();await expect(page.locator('[data-email-change-status]')).toContainText('current and new inboxes');await expect(page.locator('[data-security-email]')).toHaveValue(user.email);
- const digits=form.locator('.ui-verification-code__digits input');for(const code of ['00000000','12345678','87654321']){for(let i=0;i<8;i++)await digits.nth(i).fill(code[i]);await form.getByRole('button',{name:'Verify code',exact:true}).click();if(code==='00000000')await expect(page.locator('[data-email-change-status]')).toContainText('could not be verified');if(code==='12345678'){await expect(page.locator('[data-email-change-status]')).toContainText('other inbox');await expect(page.locator('[data-security-email]')).toHaveValue(user.email);}}
- await expect(page.locator('[data-email-change-status]')).toHaveText('Email verified and updated.');await expect(page.locator('[data-security-email]')).toHaveValue('changed@example.test');await expect(form).toBeHidden();
+ await signInFixture(page);await page.goto('/settings/#security');await page.getByRole('button',{name:'Change email',exact:true}).click();const form=page.locator('[data-email-change]');await form.locator('[name=email]').fill('changed@example.test');await form.getByRole('button',{name:'Send verification codes',exact:true}).click();const loading=page.getByRole('status',{name:'Checking email change',exact:true});await expect(loading.locator('.ui-loader-circle')).toBeVisible();const alignment=await loading.evaluate(el=>{const parent=el.getBoundingClientRect(),spinner=el.firstElementChild.getBoundingClientRect();return Math.abs(parent.x+parent.width/2-spinner.x-spinner.width/2);});expect(alignment).toBeLessThan(2);releaseCodes();await expect(page.locator('[data-email-change-status]')).toContainText('current and new inboxes');await expect(page.locator('[data-security-email]')).toHaveText(user.email);
+ const digits=form.locator('.ui-verification-code__digits input');for(const code of ['00000000','12345678','87654321']){for(let i=0;i<8;i++)await digits.nth(i).fill(code[i]);await form.getByRole('button',{name:'Verify code',exact:true}).click();if(code==='00000000')await expect(page.locator('[data-email-change-status]')).toContainText('could not be verified');if(code==='12345678'){await expect(page.locator('[data-email-change-status]')).toContainText('other inbox');await expect(page.locator('[data-security-email]')).toHaveText(user.email);}}
+ await expect(page.locator('[data-email-change-status]')).toHaveText('Email verified and updated.');await expect(page.locator('[data-security-email]')).toHaveText('changed@example.test');await expect(form).toBeHidden();
  await page.getByRole('button',{name:'Change email',exact:true}).click();await expect(form.locator('[name=inbox] option').first()).toHaveText('changed@example.test');
 });
 async function mockBackend(page,{releaseCover}={}){
@@ -257,6 +295,26 @@ async function openAccount(page){
 async function signInFixture(page){
  const account=await openAccount(page);await account.locator('[name=email]').fill(user.email);await account.locator('[data-auth-form] [name=password]').fill('Test-password-123');await account.locator('[data-auth-submit]').click();await expect(page.locator('[data-profile-form]')).toBeVisible();
 }
+test('Home separates recent drafts, shortcuts and access and keeps collapsed rail spacing',async({page})=>{
+ await mockBackend(page);await signInFixture(page);await page.goto('/');await expect(page.getByRole('heading',{name:'Home',exact:true})).toBeVisible();await expect(page.getByRole('tab',{name:'Overview',exact:true})).toHaveAttribute('aria-selected','true');await expect(page.locator('.studio-overview-membership')).toBeHidden();await expect(page.locator('[data-home-recent-status]')).toHaveText('No release drafts yet.');
+ await page.getByRole('tab',{name:'Shortcuts',exact:true}).click();await expect(page.locator('[data-overview-shortcuts]')).toBeVisible();await expect(page.getByRole('link',{name:'Customize shortcuts',exact:true})).toHaveAttribute('href','/settings/#overview');await page.getByRole('tab',{name:'Access',exact:true}).click();await expect(page.locator('.studio-overview-membership')).toBeVisible();
+ if(test.info().project.name.endsWith('desktop')){await page.getByRole('button',{name:'Collapse navigation',exact:true}).click();const gaps=await page.locator('.studio-platform-rail').evaluate(rail=>{const toggle=rail.querySelector('[data-platform-rail-toggle]').getBoundingClientRect(),groups=rail.querySelectorAll('.studio-platform-group'),first=groups[0].querySelector('a').getBoundingClientRect(),last=groups[0].querySelector('a:last-child').getBoundingClientRect(),business=groups[1].querySelector('a').getBoundingClientRect();return {first:first.top-toggle.bottom,groups:business.top-last.bottom};});expect(Math.abs(gaps.first-gaps.groups)).toBeLessThan(1);await expect(page.locator('#studio-workspace-navigation a[href="/"] img')).toHaveAttribute('src','/app/icons/home.svg');}
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);if(test.info().project.name==='chromium-desktop')await page.screenshot({path:'/tmp/studio-home-refined.png'});
+});
+test('editor uses bounded scrolling and shared top-label icon controls',async({page})=>{
+ await mockBackend(page);await signInFixture(page);await page.goto('/editor/');await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');const layout=page.locator('.studio-editor-layout');const sizes=await layout.evaluate(el=>({height:el.getBoundingClientRect().height,viewport:innerHeight,page:document.documentElement.scrollHeight}));expect(sizes.height).toBeLessThanOrEqual(sizes.viewport);expect(sizes.page).toBeLessThan(sizes.viewport*3);
+ for(const name of ['Save draft','Publish design']){const button=page.getByRole('button',{name,exact:true});await expect(button).toHaveText('');await expect(button).toHaveAttribute('data-tooltip-position','top');await expect(button).toHaveClass(/ui-hover-tooltip/);await expect(button.locator('img')).toHaveCount(1);}
+ const back=page.getByRole('link',{name:'Back to Studio',exact:true});await back.focus();expect(await back.evaluate(el=>getComputedStyle(el,'::after').content)).toBe('"Back to Studio"');expect(await back.evaluate(el=>getComputedStyle(el,'::after').visibility)).toBe('visible');if(test.info().project.name==='chromium-desktop')await page.screenshot({path:'/tmp/studio-editor-refined.png'});
+});
+test('release preparation starts with a type and validates each visible step',async({page})=>{
+ const requests=await mockBackend(page);await signInFixture(page);await page.goto('/releases/#release-drafts');const view=page.locator('[data-release-metadata]'),form=view.locator('form');await expect(form).toBeHidden();await expect(view.locator('[data-release-kind]')).toBeVisible();await view.locator('[data-release-type=EP]').click();await expect(form.locator('[data-track]')).toHaveCount(2);await expect(view.locator('[data-release-flow-title]')).toHaveText('EP');
+ await view.locator('[data-release-next]').click();await expect(view.locator('[data-release-step=details]')).toBeVisible();await expect(view.locator('[data-release-step=details] [name=title]')).toBeFocused();await view.locator('[data-release-step=details] [name=title]').fill('A private EP');await view.locator('[data-release-next]').click();await expect(view.locator('[data-release-step=artwork]')).toBeVisible();await view.locator('[data-release-next]').click();await expect(view.locator('[data-release-step=tracks]')).toBeVisible();
+ await view.locator('[data-track] [name=title]').nth(0).fill('First track');await view.locator('[data-release-next]').click();await expect(view.locator('[data-release-step=tracks]')).toBeVisible();await expect(view.locator('[data-track] [name=title]').nth(1)).toBeFocused();await view.locator('[data-track] [name=title]').nth(1).fill('Second track');await view.locator('[data-release-next]').click();await expect(view.locator('[data-release-summary]')).toHaveText('A private EP · EP · 2 tracks');await expect(view.locator('[data-release-next]')).toBeHidden();await view.getByRole('button',{name:'Save release draft',exact:true}).click();await expect(view.locator('[data-metadata-status]')).toContainText('Nothing is submitted');
+ expect(requests.filter(request=>request.path.endsWith('/studio_release_drafts')&&request.method==='POST')).toHaveLength(1);expect(requests.some(request=>request.path.endsWith('/studio_submit_release'))).toBe(false);const overflow=await page.evaluate(()=>({extra:document.documentElement.scrollWidth-innerWidth,nodes:[...document.querySelectorAll('main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>innerWidth;}).slice(0,8).map(el=>({tag:el.tagName,class:el.className,right:el.getBoundingClientRect().right,text:el.textContent.slice(0,80)}))}));expect(overflow.extra,JSON.stringify(overflow.nodes)).toBeLessThanOrEqual(0);if(test.info().project.name==='chromium-desktop')await page.screenshot({path:'/tmp/studio-release-flow.png'});
+});
+test('Home resumes an owned release draft without showing an empty new release',async({page})=>{
+ const requests=await mockBackend(page);await signInFixture(page);await page.goto('/releases/#release-drafts');const view=page.locator('[data-release-metadata]');await view.locator('[data-release-type=Single]').click();await view.locator('[data-release-step=details] [name=title]').fill('A saved single');await view.locator('[data-release-go=tracks]').click();await view.locator('[data-track] [name=title]').fill('Saved song');await view.getByRole('button',{name:'Save release draft',exact:true}).click();await expect(view.locator('[data-metadata-status]')).toContainText('Nothing is submitted');await page.goto('/');await page.getByRole('link',{name:'A saved single',exact:true}).click();await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');await expect(view.locator('[data-release-kind]')).toBeHidden();await expect(view.locator('[data-release-step=details] [name=title]')).toHaveValue('A saved single');expect(requests.filter(row=>row.path.endsWith('/studio_release_drafts')&&row.method==='GET').every(row=>row.query.includes('account_id=eq.'+id))).toBe(true);
+});
 test('requested contract details reuse confirmed account information without signing or tier activation',async({page})=>{
  await mockBackend(page);let state='awaiting_details',details=null,submitted;
  await page.route('**/rest/v1/studio_agreement_intake_requests*',route=>route.fulfill({json:[{id,status:state,current_version_id:details?id:null,artist_message:'Please confirm the legal contracting party.',created_at:'2026-11-02T10:00:00Z'}]}));
@@ -304,7 +362,7 @@ test('subscription billing is separate from payouts and only verified access dis
  await mockBackend(page);const dialog=await openAccount(page);
  await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();
  await expect(page.locator('[data-profile-form]')).toBeVisible();
- await page.goto('/settings/#subscription');await expect(page.getByRole('tabpanel',{name:'Subscription & billing',exact:true})).toBeVisible();
+ await page.goto('/settings/#subscription');await expect(page.getByRole('tabpanel',{name:'Subscription & billing',exact:true})).toBeHidden();
  await expect(page.locator('[data-subscription-status]')).toHaveText('No active paid subscription or verified included access');
  await expect(page.locator('#settings-subscription')).not.toContainText('€9.99');await expect(page.locator('#settings-subscription [data-billing-period]')).toHaveCount(0);
  await expect(page.locator('.studio-pro-badge')).toHaveCount(0);await expect(page.locator('#settings-subscription input:not([type=checkbox])')).toHaveCount(0);
@@ -312,12 +370,13 @@ test('subscription billing is separate from payouts and only verified access dis
  await page.reload();await expect(page.locator('.studio-pro-badge')).toHaveText('Pro');
  await page.getByRole('tab',{name:'Artist payout setup',exact:true}).click();await expect(page.locator('[data-payout-application-form]')).toBeVisible();
 });
-test('subscription card setup reports unavailable configuration without loading card fields',async({page})=>{
- await mockBackend(page);const dialog=await openAccount(page);
+test('hidden subscription card setup never loads Stripe or accepts card details',async({page})=>{
+ const requests=await mockBackend(page);const dialog=await openAccount(page);
  await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();await expect(page.locator('[data-profile-form]')).toBeVisible();
  await page.route('**/functions/v1/studio-billing',route=>route.fulfill({status:503,json:{error:'Secure card setup is not configured yet. No card details were collected.'}}));
- await page.goto('/settings/#subscription');const card=page.locator('[data-card-setup]');await card.locator('[name=consent]').check();await card.getByRole('button',{name:'Add payment method',exact:true}).click();
- await expect(card.locator('[data-card-status]')).toContainText('not configured');await expect(card.locator('[data-card-element-form]')).toBeHidden();await expect(page.locator('script[src="https://js.stripe.com/v3/"]')).toHaveCount(0);
+ await page.goto('/settings/#subscription');const card=page.locator('[data-card-setup]');
+ await expect(card).toBeHidden();await expect(card.locator('[data-card-element-form]')).toBeHidden();await expect(page.locator('script[src="https://js.stripe.com/v3/"]')).toHaveCount(0);
+ expect(requests.some(request=>request.path.endsWith('/functions/v1/studio-billing'))).toBe(false);
 });
 test('portfolio projects save private drafts then require a distinct publish action',async({page})=>{
  await mockBackend(page);const dialog=await openAccount(page);
@@ -787,11 +846,11 @@ test('concert drafts save separately from explicit publication and cancellation'
 });
 test('album preparation selects track count and single preparation permits only one track',async({page})=>{
  await mockBackend(page);const dialog=await openAccount(page);await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();await expect(page.locator('[data-profile-form]')).toBeVisible();
- await page.goto('/releases/#release-drafts');const form=page.locator('[data-release-metadata] form');await expect(form.locator('[data-track]')).toHaveCount(1);await expect(form.locator('[data-add-track]')).toBeDisabled();
+ await page.goto('/releases/#release-drafts');await page.locator('[data-release-type=Single]').click();const form=page.locator('[data-release-metadata] form');await form.locator('[data-release-step=details] [name=title]').fill('Test release');await expect(form.locator('[data-track]')).toHaveCount(1);await expect(form.locator('[data-add-track]')).toBeDisabled();
  await form.locator('[name=type]').selectOption('Album');await expect(form.locator('[data-track]')).toHaveCount(2);
  await form.locator('[data-track-count]').fill('3');await form.locator('[data-track-count]').press('Tab');await expect(form.locator('[data-track]')).toHaveCount(3);
- await form.locator('[data-add-track]').click();await expect(form.locator('[data-track]')).toHaveCount(4);await expect(form.locator('[data-add-track] img')).toHaveAttribute('src',/\/app\/icons\//);
- page.once('dialog',dialog=>dialog.accept());await form.locator('[name=type]').selectOption('Single');await expect(form.locator('[data-track]')).toHaveCount(1);await expect(form.locator('[data-track-count]')).toHaveValue('1');await expect(form.locator('[data-add-track]')).toBeDisabled();
+ await form.locator('[data-release-go=tracks]').click();await form.locator('[data-add-track]').click();await expect(form.locator('[data-track]')).toHaveCount(4);await expect(form.locator('[data-add-track] img')).toHaveAttribute('src',/\/app\/icons\//);
+ await form.locator('[data-release-go=details]').click();page.once('dialog',dialog=>dialog.accept());await form.locator('[name=type]').selectOption('Single');await expect(form.locator('[data-track]')).toHaveCount(1);await expect(form.locator('[data-track-count]')).toHaveValue('1');await expect(form.locator('[data-add-track]')).toBeDisabled();
 });
 test('profile tabs isolate sections, retain the selected address and use standard rail icons',async({page,isMobile})=>{
   await mockBackend(page);
@@ -906,21 +965,12 @@ test('search keeps branded close controls and focuses typing immediately',async(
   await dialog.locator('[data-search-close]').click();
   await expect(dialog).toBeHidden();
 });
-test('signup and recovery keep distinct fields, required consent and usable close controls',async({page})=>{
+test('invitation-only sign-in hides public signup and Google while preserving recovery',async({page})=>{
   const requests=await mockBackend(page),dialog=await openAccount(page);
   await expect(dialog.locator('[name=email]')).toBeFocused();
-  await dialog.locator('[data-auth-action=signup]').click();
-  const consent=dialog.locator('.studio-consent');
-  const checkboxBox=await consent.locator('input').boundingBox(),textBox=await consent.locator('span').boundingBox();
-  expect(checkboxBox.x+checkboxBox.width).toBeLessThan(textBox.x);expect(Math.abs(checkboxBox.y-textBox.y)).toBeLessThan(10);
+  await expect(dialog.locator('[data-auth-action=signup]')).toBeHidden();await expect(dialog.locator('.studio-provider')).toBeHidden();await expect(dialog).not.toContainText('Artan Store');await expect(dialog.locator('.studio-account-identity')).toHaveCount(0);
   await dialog.locator('[name=email]').fill(user.email);
-  await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');
-  await dialog.locator('[data-auth-submit]').click();
   expect(requests.some(request=>request.path.endsWith('/signup'))).toBe(false);
-  await dialog.locator('[name=terms]').check();
-  await dialog.locator('[data-auth-submit]').click();
-  await expect(dialog.locator('[data-account-status]')).toHaveText('Check your email to confirm your account.');
-  expect(requests.some(request=>request.path.endsWith('/signup'))).toBe(true);
   await dialog.locator('[data-auth-action=recover]').click();
   await expect(dialog.locator('[data-auth-form] [name=password]')).toBeHidden();
   await dialog.locator('[data-auth-submit]').click();
@@ -929,6 +979,7 @@ test('signup and recovery keep distinct fields, required consent and usable clos
   await expect(dialog.locator('#account-close')).toBeHidden();
   await expect(dialog).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+  await page.goto('/account/?mode=signup');await expect(page.locator('#account-title')).toHaveText('Sign in');await expect(page.locator('[data-auth-action=signup]')).toBeHidden();await expect(page.locator('.studio-provider')).toBeHidden();expect(requests.some(request=>request.path.endsWith('/signup'))).toBe(false);
 });
 test('payout applications submit inside Studio, persist under review and never invoke Stripe',async({page})=>{
  const requests=await mockBackend(page);let application=null;
@@ -1023,11 +1074,11 @@ test('release drafts preserve stories, lyrics and contributors without submissio
   await expect(page).toHaveURL(/\/profile\/$/);await expect(page.locator('[data-profile-form]')).toBeVisible();
   await page.goto('/releases/');await page.getByRole('tab',{name:'New release & drafts',exact:true}).click();const view=page.locator('[data-release-metadata]');
   await expect(view.locator('[data-release-controls]')).toBeVisible();
-  await view.locator('form > details').first().locator('[name=title]').fill('Test single');
-  await view.getByText('Release story',{exact:true}).click();await view.locator('form > details').filter({has:page.locator('[name=description]')}).locator('[name=story]').fill('Release story');
-  const track=view.locator('[data-track]');await track.locator('[name=title]').fill('Test song');await track.getByText('Story and lyrics',{exact:true}).click();await track.locator('[name=lyrics]').fill('Test lyrics');
+  await view.locator('[data-release-type=Single]').click();await view.locator('[data-release-step=details] [name=title]').fill('Test single');
+  await view.getByText('Release story',{exact:true}).click();await view.locator('[data-release-step=details] > details').filter({has:page.locator('[name=description]')}).locator('[name=story]').fill('Release story');
+  await view.locator('[data-release-go=tracks]').click();const track=view.locator('[data-track]');await track.locator('[name=title]').fill('Test song');await track.getByText('Story and lyrics',{exact:true}).click();await track.locator('[name=lyrics]').fill('Test lyrics');
   await track.locator('[data-add-contributor]').click();await track.locator('[name=contributor_name]').fill('Test writer');
-  await view.getByText('Publication choices',{exact:true}).click();await view.locator('[data-visibility-key=story]').check();
+  await view.locator('[data-release-go=review]').click();await view.getByText('Publication choices',{exact:true}).click();await view.locator('[data-visibility-key=story]').check();
   await view.getByRole('button',{name:'Save release draft'}).click();await expect(view.locator('[data-metadata-status]')).toContainText('Nothing is submitted');
   const saved=requests.find(request=>request.path.endsWith('/studio_release_drafts')&&request.method==='POST').body;
   expect(saved.metadata.tracks[0].lyrics).toBe('Test lyrics');expect(saved.metadata.tracks[0].contributors[0].name).toBe('Test writer');expect(saved.metadata.visibility.story).toBe('public');
@@ -1040,17 +1091,17 @@ test('release covers validate square originals and save privately with a retryab
  await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();await expect(page).toHaveURL(/\/profile\/$/);
  await page.goto('/releases/');await page.getByRole('tab',{name:'New release & drafts',exact:true}).click();const view=page.locator('[data-release-metadata]');await expect(view.locator('[data-release-controls]')).toBeVisible();
  const input=view.locator('[data-release-artwork] input[type=file]'),notice=view.locator('[data-cover-status]');
+ await view.locator('[data-release-type=Single]').click();await view.locator('[data-release-step=details] [name=title]').fill('Artwork single');await view.locator('[data-release-go=tracks]').click();await view.locator('[data-track] [name=title]').fill('Artwork song');await view.locator('[data-release-go=artwork]').click();
  await input.setInputFiles({name:'wide.png',mimeType:'image/png',buffer:await file(1000,1200)});await expect(notice).toContainText('must be square');
  await input.setInputFiles({name:'small.png',mimeType:'image/png',buffer:await file(100,100)});await expect(notice).toContainText('1000 and 6000');
  await input.setInputFiles({name:'invalid.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')});await expect(notice).toContainText('valid JPEG or PNG');
  await input.setInputFiles({name:'cover.png',mimeType:'image/png',buffer:cover});await expect(notice).toContainText('1000 x 1000');await expect(view.locator('[data-cover-preview]')).toBeVisible();
- await view.locator('form > details').first().locator('[name=title]').fill('Artwork single');await view.locator('[data-track] [name=title]').fill('Artwork song');
  let fail=true;await page.route('**/storage/v1/object/studio-release-artwork/**',async route=>{if(fail){fail=false;return route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({message:'Fixture upload denial'})});}await route.fallback();});
  await view.getByRole('button',{name:'Save release draft'}).click();await expect(view.locator('[data-metadata-status]')).toContainText('Your text draft is saved');
  await view.getByRole('button',{name:'Save release draft'}).click();await expect(view.locator('[data-metadata-status]')).toContainText('Nothing is submitted');
  expect(requests.filter(request=>request.path.endsWith('/studio_release_drafts')&&request.method==='POST')).toHaveLength(1);
  const attached=requests.find(request=>request.method==='PATCH'&&request.body?.metadata?.artwork).body.metadata.artwork;expect(attached.path).toMatch(new RegExp('^'+id+'/94000000-0000-0000-0000-000000000001/'));expect(attached.width).toBe(1000);
- await view.locator('[data-new-draft]').click();await expect(view.locator('[data-cover-preview]')).toBeHidden();await view.locator('[data-draft-picker]').selectOption('94000000-0000-0000-0000-000000000001');await expect(notice).toContainText('cover.png');await expect(view.locator('[data-cover-preview]')).toBeVisible();await expect.poll(()=>view.locator('[data-cover-preview]').evaluate(el=>el.naturalWidth)).toBe(1000);
+ await view.locator('[data-new-draft]').click();await expect(view.locator('[data-cover-preview]')).toBeHidden();await view.locator('[data-draft-picker]').selectOption('94000000-0000-0000-0000-000000000001');await view.locator('[data-release-go=artwork]').click();await expect(notice).toContainText('cover.png');await expect(view.locator('[data-cover-preview]')).toBeVisible();await expect.poll(()=>view.locator('[data-cover-preview]').evaluate(el=>el.naturalWidth)).toBe(1000);await view.locator('[data-release-go=review]').click();
  expect(requests.some(request=>/publish|deliver/.test(request.path))).toBe(false);
  await view.locator('[data-submit-release]').click();await expect(view.locator('[data-submission-status]')).toContainText('Confirm that you have permission');
  let submitted,submissions=[],statusUnavailable=false;const trackId=await view.locator('[data-track]').getAttribute('data-track-id');await page.route('**/rest/v1/studio_release_submissions*',route=>route.fulfill(statusUnavailable?{status:500,json:{message:'Synthetic status refresh failure'}}:{json:submissions}));
@@ -1060,7 +1111,7 @@ test('release covers validate square originals and save privately with a retryab
  const wav=Buffer.alloc(44+44100*4);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(2,22);wav.writeUInt32LE(44100,24);wav.writeUInt32LE(44100*4,28);wav.writeUInt16LE(4,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
  await page.route('https://hahtbepdrjkjluhespbs.storage.supabase.co/storage/v1/upload/resumable**',route=>route.fulfill({status:route.request().method()==='POST'?201:204,headers:{'Access-Control-Allow-Origin':new URL(page.url()).origin,'Access-Control-Expose-Headers':'Location, Upload-Offset, Tus-Resumable','Tus-Resumable':'1.0.0','Upload-Offset':String(wav.length),'Location':'https://hahtbepdrjkjluhespbs.storage.supabase.co/storage/v1/upload/resumable/synthetic-master'}}));
  await page.route('**/rest/v1/rpc/studio_register_master',route=>{registered=route.request().postDataJSON();masters=[{id:'saved-master',track_id:trackId,path:registered.object_path,details:registered.info}];return route.fulfill({json:'saved-master'});});
- await view.locator('[data-track-master] input[type=file]').setInputFiles({name:'master.wav',mimeType:'audio/wav',buffer:wav});await expect(view.locator('[data-track-master]')).toContainText('master.wav · 44100 Hz · 16-bit');expect(registered).toMatchObject({track:1,draft:'94000000-0000-0000-0000-000000000001',info:{channels:2,bitDepth:16,sampleRate:44100}});expect(registered.object_path).toMatch(new RegExp('^'+id+'/94000000-0000-0000-0000-000000000001/'));await expect(view.locator('[data-submission-readiness]')).toHaveText('Ready for label review.');
+ await view.locator('[data-release-go=tracks]').click();await view.locator('[data-track-master] input[type=file]').setInputFiles({name:'master.wav',mimeType:'audio/wav',buffer:wav});await expect(view.locator('[data-track-master]')).toContainText('master.wav · 44100 Hz · 16-bit');expect(registered).toMatchObject({track:1,draft:'94000000-0000-0000-0000-000000000001',info:{channels:2,bitDepth:16,sampleRate:44100}});expect(registered.object_path).toMatch(new RegExp('^'+id+'/94000000-0000-0000-0000-000000000001/'));await view.locator('[data-release-go=review]').click();await expect(view.locator('[data-submission-readiness]')).toHaveText('Ready for label review.');
  await view.locator('[data-submit-partnership]').check();await view.locator('[data-submission-tier]').selectOption('gold');page.once('dialog',dialog=>dialog.accept());await view.locator('[data-submit-release]').click();
  await expect.poll(()=>submitted).toEqual({draft:'94000000-0000-0000-0000-000000000001',tier:'gold',rights_confirmed:true,apply_partnership:true});
  await expect(view.getByRole('button',{name:'Awaiting review',exact:true})).toBeDisabled();await expect(view.locator('[data-submission-readiness]')).toContainText('Draft edits do not change the submitted version');

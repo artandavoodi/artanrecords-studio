@@ -5,6 +5,6 @@
   "maxDimension":6000,
   "recommendedDimension":3000,
   "title":"Cover artwork",
-  "notice":"Upload a square JPEG or PNG, 1000-6000 pixels per side, up to 10 MB. We recommend 3000 x 3000 pixels. The original stays private with this release draft; saving does not publish or deliver it.",
+  "notice":"Square JPEG or PNG, 1000-6000 px, up to 10 MB. Recommended: 3000 x 3000 px.",
   "fields":["artwork_url","artwork_credit"]
 }

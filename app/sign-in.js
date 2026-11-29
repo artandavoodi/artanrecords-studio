@@ -8,10 +8,11 @@ export async function bindAccount({client,config,resolveUser}){
   view.querySelector('[data-account-status]')?.classList.add('ui-inline-status');
   if(new URLSearchParams(location.search).get('flow')==='studio-access'){await bindStudioAccessSetup({view,client,resolveUser});return;}
   const status=view.querySelector('[data-account-status]'),form=view.querySelector('[data-auth-form]'),submit=view.querySelector('[data-auth-submit]'),recovery=view.querySelector('[data-recovery-form]');
-  const google=document.createElement('button');google.type='button';google.className='ui-button studio-provider';google.disabled=!client||!config.providers.google;
+  const signupVisible=config.authentication?.signupVisible===true,googleVisible=config.authentication?.googleVisible===true;
+  const google=document.createElement('button');google.type='button';google.className='ui-button studio-provider';google.hidden=!googleVisible;google.disabled=!client||!config.providers.google;
   const googleIcon=document.createElement('img');googleIcon.className='studio-icon';googleIcon.src='/app/icons/google.svg';googleIcon.alt='';google.append(googleIcon,document.createTextNode('Continue with Google'));form.before(google);
   google.addEventListener('click',async()=>{
-    if(!client||!config.providers.google)return;
+    if(!client||!config.providers.google||!googleVisible)return;
     if(action==='signup'&&!accepted.checked){status.textContent='Review the Studio terms and privacy notice before creating an account.';accepted.focus();return;}
     google.disabled=true;
     try{await requestGoogleSignIn(client,config,location.origin+'/account/');}
@@ -20,13 +21,15 @@ export async function bindAccount({client,config,resolveUser}){
   if(google.disabled)google.title='Google sign-in will be available when Studio account services are connected.';
   view.querySelectorAll('input[data-password-visibility-input],input[type=password]').forEach(input=>{const label=input.closest('label');input.id=input.closest('[data-recovery-form]')?'studio-new-password':'studio-password';label.htmlFor=input.id;});
   let action='signin',busy=false;
-  view.addEventListener('click',event=>{const target=event.target.closest('[data-auth-action]');if(target&&!busy)form.elements.password.minLength=target.dataset.authAction==='signup'?12:1;});
-  const actions=view.querySelector('.studio-auth-tabs');form.after(actions);actions.querySelector('[data-auth-action=signin]').hidden=true;
+  view.addEventListener('click',event=>{const target=event.target.closest('[data-auth-action]');if(target&&!busy&&(target.dataset.authAction!=='signup'||signupVisible))form.elements.password.minLength=target.dataset.authAction==='signup'?12:1;});
+  const actions=view.querySelector('.studio-auth-tabs');form.after(actions);actions.querySelector('[data-auth-action=signin]').hidden=true;actions.querySelector('[data-auth-action=signup]').hidden=!signupVisible;
   const acknowledgement=document.createElement('label');acknowledgement.className='studio-consent';acknowledgement.hidden=true;const accepted=document.createElement('input');accepted.type='checkbox';accepted.name='terms';const consentText=document.createElement('span');consentText.textContent='I agree to the Studio terms and have read the privacy notice.';acknowledgement.append(accepted,consentText);form.insertBefore(acknowledgement,submit);
   const notices=document.createElement('p');notices.className='studio-account-notices';for(const [href,label]of[['/terms/','Studio terms'],['/privacy/','Privacy notice']]){const a=document.createElement('a');a.href=noticeUrl(href);a.textContent=label;notices.append(a);}view.append(notices);
-  view.addEventListener('click',event=>{if(event.target.closest('[data-auth-action]')){const signup=event.target.closest('[data-auth-action]').dataset.authAction==='signup';acknowledgement.hidden=!signup;accepted.required=signup;}});
-  view.querySelectorAll('[data-auth-action]').forEach(button=>button.addEventListener('click',()=>{if(busy)return;action=button.dataset.authAction;document.getElementById('account-title').textContent=config.labels[action];google.hidden=action==='recover';view.querySelectorAll('[data-auth-action]').forEach(item=>{item.hidden=item===button;item.setAttribute('aria-pressed',String(item===button));});const password=form.elements.password;password.required=action!=='recover';password.autocomplete=action==='signup'?'new-password':'current-password';password.closest('.ui-password-field').hidden=action==='recover';view.querySelector('[data-password-label]').hidden=action==='recover';const icon=document.createElement('img');icon.className='studio-icon';icon.src=`/app/icons/${action==='recover'?'password':action==='signin'?'signin':'account'}.svg`;icon.alt='';submit.replaceChildren(icon,document.createTextNode(config.labels[action]));form.elements.email.focus();}));
-  if(new URLSearchParams(location.search).get('mode')==='signup')view.querySelector('[data-auth-action=signup]').click();
+  view.addEventListener('click',event=>{if(event.target.closest('[data-auth-action]')){const signup=event.target.closest('[data-auth-action]').dataset.authAction==='signup'&&signupVisible;acknowledgement.hidden=!signup;accepted.required=signup;}});
+  view.querySelectorAll('[data-auth-action]').forEach(button=>button.addEventListener('click',()=>{if(busy||button.dataset.authAction==='signup'&&!signupVisible)return;action=button.dataset.authAction;document.getElementById('account-title').textContent=config.labels[action];google.hidden=!googleVisible||action==='recover';view.querySelectorAll('[data-auth-action]').forEach(item=>{item.hidden=item===button||item.dataset.authAction==='signup'&&!signupVisible;item.setAttribute('aria-pressed',String(item===button));});const password=form.elements.password;password.required=action!=='recover';password.autocomplete=action==='signup'?'new-password':'current-password';password.closest('.ui-password-field').hidden=action==='recover';view.querySelector('[data-password-label]').hidden=action==='recover';const icon=document.createElement('img');icon.className='studio-icon';icon.src=`/app/icons/${action==='recover'?'password':action==='signin'?'signin':'account'}.svg`;icon.alt='';submit.replaceChildren(icon,document.createTextNode(config.labels[action]));form.elements.email.focus();}));
+  const requestedMode=new URLSearchParams(location.search).get('mode');
+  if(signupVisible&&requestedMode==='signup')view.querySelector('[data-auth-action=signup]').click();
+  else if(requestedMode==='signup'){const destination=new URL(location.href);destination.searchParams.set('mode','login');history.replaceState(null,'',destination.pathname+destination.search+destination.hash);}
   if(!client){status.textContent=config.unavailable;return;}
   try{
     const {code,token,type,recovery:recovering,error}=readAccountCallback(new URL(location.href));

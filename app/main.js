@@ -44,7 +44,7 @@ const publicRoute=['/account/','/privacy/','/terms/','/cookies/'].includes(locat
 let admitted=null;
 if(!publicRoute){
  try{admitted=client&&await resolveUser(client);}catch{}
- if(!admitted){location.replace('/account/?mode=signup');return;}
+ if(!admitted){location.replace('/account/?mode=login');return;}
  const session=(await client.auth.getSession()).data.session;
  try{const claims=JSON.parse(atob(session.access_token.split('.')[1].replaceAll('-','+').replaceAll('_','/')));if(claims.role==='contract_recipient'){location.replace('/invitation/');return;}}catch{location.replace('/account/');return;}
  if(!await admitWorkspace(client))return;

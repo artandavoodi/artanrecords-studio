@@ -1,0 +1,12 @@
+{
+ "title":"What are you releasing?",
+ "types":{"Single":"One track","EP":"A short collection","Album":"A full collection"},
+ "steps":[{"id":"details","label":"Details"},{"id":"artwork","label":"Artwork"},{"id":"tracks","label":"Tracks"},{"id":"review","label":"Review"}],
+ "previous":"Back",
+ "next":"Continue",
+ "changeType":"Change type",
+ "oneTrack":"1 track",
+ "manyTracks":"{count} tracks",
+ "notice":"Your release stays private until you submit it for label review.",
+ "reviewNotice":"Submission sends this version to the label. It does not publish or distribute music."
+}

@@ -76,7 +76,7 @@ test('workspace menu is responsive and separate from label resources',async()=>{
   const {renderMenu}=await import('../app/platform-render.mjs');
   const html=renderMenu({e:String});
   assert.match(html,/class="studio-menu-workspace"/);
-  assert.match(html,/https:\/\/docs.artanrecords.com\//);
+  assert.match(html,/href="\/help\/"/);
   const css=await readFile('app/platform.css','utf8');
   assert.match(css,/@media\(max-width:1024px\).*studio-platform-rail \{ display:none/s);
   assert.match(css,/studio-menu-workspace \{ display:contents/);
@@ -96,7 +96,7 @@ test('billing addresses have owner-only policies and client field limits',async(
 });
 test('platform navigation resolves every configured destination and keeps private workspace routes noindex',async()=>{
   const platform=JSON.parse(await readFile('content/platform.json','utf8')),site=JSON.parse(await readFile('content/site.json','utf8'));
-  for(const item of platform.groups.flatMap(group=>group.items))assert.ok(site.pages.some(page=>page.path===item.path));
+  for(const item of platform.groups.flatMap(group=>group.items))assert.ok(site.pages.some(page=>page.path===new URL(item.path,'https://studio.artanrecords.com').pathname));
   const settings=await readFile('settings/index.html','utf8');assert.match(settings,/data-platform-layout/);assert.match(settings,/data-theme-option="dark"/);assert.match(settings,/noindex,follow/);
   for(const page of ['analytics','royalties','statements','payouts','profile'])assert.match(await readFile(page+'/index.html','utf8'),/noindex,follow/);
 });
@@ -150,6 +150,9 @@ test('settings use labelled selection panels without dropdowns and the primary m
   const navigation=html.match(/class="studio-settings-navigation"[\s\S]*?<\/div>/)?.[0];
   assert.equal((navigation?.match(/class="studio-icon"/g)||[]).length,platform.settings.length);
   for(const item of platform.settings){assert.ok(html.includes(`aria-controls="settings-${item.id}"`));assert.ok(html.includes(`aria-labelledby="settings-tab-${item.id}"`));}
+  assert.match(html,/data-settings-tab="subscription" hidden/);
+  assert.match(html,/data-settings-panel="subscription"[^>]*hidden/);
+  assert.equal(platform.settings.find(item=>item.id==='subscription').visible,false);
   assert.doesNotMatch(html,/<details class="studio-settings-group"|<p class="eyebrow">Artanrecords Studio/);
   assert.match(html,/appearance.js\?v=/);
 });
@@ -173,8 +176,8 @@ test('cookie publication and platform controls use verified shared sources',asyn
   const notice=await readFile('cookies/index.html','utf8');assert.match(notice,/2026-10-19/);assert.match(notice,/session storage/);
   const royalties=await readFile('royalties/index.html','utf8');assert.doesNotMatch(royalties,/Read the financial context|Read the guidance|Accepted standard releases/);
 });
-test('Studio footer is copyright-only and public notices retain a single website owner',async()=>{
-  const html=await readFile('index.html','utf8');const footer=html.match(/<footer class="studio-footer">([\s\S]*?)<\/footer>/)?.[1];assert.ok(footer);assert.doesNotMatch(footer,/<a\b|<button\b|Privacy|Submit|Contact/);assert.match(footer,/© 2026 Artanrecords/);
+test('Studio workspace omits the footer and public notices retain a single website owner',async()=>{
+  const html=await readFile('index.html','utf8');assert.doesNotMatch(html,/<footer class="studio-footer">/);
   const publication=JSON.parse(await readFile('assets/data/studio-legal.json','utf8'));const site=JSON.parse(await readFile('content/site.json','utf8'));
   for(const notice of publication.notices){assert.equal(site.pages.find(page=>page.path===notice.legacyPath).sections.length,0);assert.ok(notice.path.startsWith('/studio-'));}
   const preferences=await readFile('app/preferences.js','utf8');assert.doesNotMatch(preferences,/information-links|append\(settings\)/);
