@@ -7,7 +7,7 @@ const access=[{alg:'HS256',typ:'JWT'},{sub:id,role:'authenticated',aud:'authenti
 const session={access_token:access,refresh_token:'test-refresh-not-a-real-credential',token_type:'bearer',expires_in:3600,user};
 test('signed-out workspace routes show sign-in without mounting tools or requesting private records',async({page})=>{
  const requests=await mockBackend(page);
- for(const path of ['/settings/','/editor/','/shares/','/gallery/','/']){
+ for(const path of ['/account/manage/','/settings/','/editor/','/shares/','/gallery/','/']){
   await page.goto(path);await expect(page).toHaveURL(/\/account\/\?mode=login$/);
   await expect(page.locator('#account-title')).toHaveText('Sign in');
   await expect(page.locator('[data-auth-action=signup]')).toBeHidden();await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeHidden();
@@ -25,7 +25,7 @@ test('first-visit consent persists an explicit choice and cannot be dismissed as
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('neuroartan.cookieConsent')).preferences['experience-preferences'])).toBe(true);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('neuroartan.cookieConsent')).preferences['analytics-performance'])).toBe(false);
 });
-test('Help Center follows Settings and Account opens security without a workspace footer',async({page})=>{
+test('Account is standalone and Help Center is last without a workspace footer',async({page})=>{
  await mockBackend(page);await signInFixture(page);await page.goto('/help/');
  await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
  await expect(page.getByRole('heading',{name:'Help Center',exact:true})).toBeVisible();
@@ -33,9 +33,17 @@ test('Help Center follows Settings and Account opens security without a workspac
  await expect(page.locator('main a[href="https://artanrecords.com/contact/"]')).toBeVisible();
  await page.screenshot({path:test.info().outputPath('help-center.png')});
  const links=page.locator('#studio-workspace-navigation a');
- expect((await links.allTextContents()).slice(-3)).toEqual(['Settings','Help Center','Account']);
+ expect((await links.allTextContents()).slice(-4)).toEqual(['Artist profile','Account','Settings','Help Center']);
  await page.goto('/settings/#security');
- await expect(page.locator('[data-settings-panel=security]')).toBeVisible();
+ await expect(page).toHaveURL(/\/account\/manage\/$/);
+ await expect(page.locator('[data-account-page]')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Account',exact:true,level:1})).toBeVisible();
+ await expect(page.locator('.studio-settings-navigation')).toHaveCount(0);
+ await expect(page.locator('#studio-workspace-navigation a[aria-current=page]')).toHaveAttribute('href','/account/manage/');
+ await expect(page.locator('#studio-workspace-navigation a[href="/account/manage/"] img')).toHaveAttribute('src','/app/icons/account.svg');
+ await page.screenshot({path:test.info().outputPath('standalone-account.png')});
+ await page.goto('/settings/');
+ await expect(page.locator('[data-settings-tab=security],[data-account-page]')).toHaveCount(0);
 });
 test('subscription billing stays hidden even through a direct settings link',async({page})=>{
  await mockBackend(page);await signInFixture(page);await page.goto('/settings/#subscription');
@@ -92,7 +100,7 @@ test('named themes survive sign-out and keep authentication fields and destructi
  for(const label of ['Silver','Gold','Platinum']){
   await page.goto('/settings/#appearance');await page.getByRole('button',{name:label,exact:true}).click();
   await page.goto('/profile/');await expect(page.locator('html')).toHaveAttribute('data-partnership-theme',label.toLowerCase());await expect(page.locator('[data-profile-form]')).toBeVisible();await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');const fill=await page.locator('[data-profile-form] [name=display_name]').evaluate(el=>getComputedStyle(el).backgroundColor);
-  await page.goto('/settings/#security');const signout=page.locator('[data-settings-panel=security] [data-signout]');
+  await page.goto('/settings/#security');const signout=page.locator('[data-account-page] [data-signout]');
   await expect(signout).toHaveCSS('color','rgb(255, 85, 85)');await expect(signout.locator('.studio-signout-icon')).toHaveCSS('background-color','rgb(255, 85, 85)');await expect(signout.locator('.studio-signout-icon')).toHaveCSS('filter','none');await signout.click();
   await expect(page).toHaveURL(/\/account\/$/);await expect(page.locator('#account-dialog')).toBeVisible();await expect(page.locator('html')).toHaveAttribute('data-partnership-theme',label.toLowerCase());
   await expect(page.locator('[data-auth-form] [name=email]')).toHaveCSS('background-color',fill);await expect(page.locator('[data-auth-form] [name=password]')).toHaveCSS('background-color',fill);
@@ -1028,7 +1036,7 @@ test('sign-in opens a private profile and sign-out does not revoke other applica
   const save=requests.find(request=>request.path.endsWith('/studio_profiles')&&request.method==='POST'&&request.body.artist_name==='Test artist');
   expect(save.body.id).toBe(id);expect(save.body.artist_name).toBe('Test artist');expect(save.body.role).toBeUndefined();
   await page.goto('/settings/#security');
-  await page.locator('[data-settings-panel="security"] [data-signout]').click();
+  await page.locator('[data-account-page] [data-signout]').click();
   await expect(page).toHaveURL(/\/account\/$/);
   expect(requests.find(request=>request.path.endsWith('/logout')).query).toContain('scope=local');
 });

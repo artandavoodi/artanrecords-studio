@@ -38,6 +38,9 @@ import {bindOverview,bindPartnershipThemes} from './overview.js';
 import {bindOverviewPreferences} from './overview-preferences.js';
 import {admitWorkspace} from './workspace-access.js';
 async function initializeStudio(){
+const redirectLegacyAccount=()=>{if(location.pathname==='/settings/'&&location.hash==='#security'){window.NeuroartanPageLoading?.start();location.replace('/account/manage/');return true;}return false;};
+if(redirectLegacyAccount())return;
+addEventListener('hashchange',redirectLegacyAccount);
 let client=null;
 try{if(configured(config))client=createClient(config.supabase.url,config.supabase.publishableKey,{auth:{storageKey:'artanrecords-studio-auth',storage:sessionStorage,flowType:'pkce',detectSessionInUrl:false}});}catch{console.error('[studio] Backend configuration rejected');}
 const publicRoute=['/account/','/privacy/','/terms/','/cookies/'].includes(location.pathname);

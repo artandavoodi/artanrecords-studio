@@ -29,7 +29,7 @@ for(const name of primitives)if(createHash('sha256').update(await readFile(`app/
 const site=JSON.parse(await readFile('content/site.json','utf8'));
 const brand=JSON.parse(await readFile('assets/data/site.json','utf8'));
 await writeFile('manifest.webmanifest',JSON.stringify({name:site.name,short_name:'Studio',id:'/',start_url:'/',scope:'/',display:'standalone',lang:'en',categories:['music','business'],icons:[{src:'/'+brand.logo,sizes:'any',type:'image/svg+xml',purpose:'any'}]})+'\n');
-await writeFile('search-index.json',JSON.stringify(site.pages.filter(page=>page.path!=='/search/').map(page=>({title:page.heading||page.title,path:page.path,text:page.description,keywords:page.sections.flatMap(section=>[section.title,...(section.paragraphs||[]),...(section.links||[]).map(link=>link.label)]).join(' '),category:['/privacy/','/terms/'].includes(page.path)?'legal':['/account/','/profile/','/settings/','/help/'].includes(page.path)?'account':'workspace'})))+'\n');
+await writeFile('search-index.json',JSON.stringify(site.pages.filter(page=>page.path!=='/search/').map(page=>({title:page.heading||page.title,path:page.path,text:page.description,keywords:page.sections.flatMap(section=>[section.title,...(section.paragraphs||[]),...(section.links||[]).map(link=>link.label)]).join(' '),category:['/privacy/','/terms/'].includes(page.path)?'legal':['/account/','/account/manage/','/profile/','/settings/','/help/'].includes(page.path)?'account':'workspace'})))+'\n');
 // A standalone checkout builds from the pinned distribution; only explicit sync reads the owner.
 if(process.argv.includes('--sync-icons')){
   const source='../control-center',revision=execFileSync('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8'}).trim();

@@ -3,8 +3,10 @@
 ## Guided workspace and invitation-only sign-in - 2026-11-29
 
 The workspace has no copyright footer; the separately owned invitation reader
-keeps its document footer. Help Center follows Settings, with a direct Account
-shortcut below it. Guidance and label contact links live in Help Center.
+keeps its document footer. Sidebar order is Artist profile, Account, Settings,
+Help Center. Account is a standalone private page at `/account/manage/`, not a
+Settings tab; old `/settings/#security` links redirect there. Guidance and label
+contact links live in Help Center.
 Subscription & billing remains implemented but hidden through its configured
 visibility flag, including direct hashes and keyboard navigation.
 Account email is displayed as output; changes use the existing verified email
