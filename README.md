@@ -1,5 +1,30 @@
 # Artanrecords Studio
 
+## Verification and release priorities - 2026-12-05
+
+The linked backend reports the private invitation portal and real agreement
+issuing enabled. This confirms service configuration, not legal approval of any
+particular document, email delivery or a new signature. Control Center prepares
+and fixes a reviewed version, records the label signature, sends a recipient-bound
+invitation, receives the artist signature and separately approves Studio access.
+Silver includes Studio; Gold and Platinum include Studio Pro while qualifying
+access remains active. Public plan data and Studio consume identical plan bytes.
+Issued and signed records retain their original identity snapshot; reviewed
+corrections synchronize only eligible draft records.
+
+Production priorities still requiring completion, in order:
+
+1. Finish private identity/tax collection, authorized Control Center review,
+   retention/deletion controls and safe document handling before enabling uploads.
+   The prepared private verification migration is not deployed or enabled.
+2. Connect and test the confirmed existing SMS provider before offering phone
+   verification. Contact-number saving must not imply a verified number.
+3. Confirm release delivery and accounting providers before exposing distribution,
+   payable balances or withdrawals. Release review is not store delivery.
+4. Repeat the real invitation-to-access journey with the user at each approved
+   step, including expiry/recovery and actual inbox delivery. Automated fixtures
+   validate behavior but do not establish live delivery or legal validity.
+
 ## Guided workspace and invitation-only sign-in - 2026-11-29
 
 The workspace has no copyright footer; the separately owned invitation reader
@@ -292,7 +317,7 @@ Private account email and contact phone are managed in Settings > Account securi
 
 Artist colours have explicit optional targets for icons, header fade and header ribbon, saved by the owner-only graphics RPC. Unshared colours do not enter the public projection. Existing unassigned palettes preserve their prior mapping.
 
-## Agreements: verified non-binding rehearsal
+## Agreements: non-binding rehearsal foundation (historical)
 
 Control Center owns private agreement drafting and the shared rehearsal controls.
 Studio imports those controls from a committed revision with build-time checksum
@@ -317,7 +342,8 @@ images on 2026-11-02. Browser fixtures separately cover cross-device interface
 behaviour; database isolation tests cover authorization and immutable records.
 Neither test substitutes for legal review or a real recipient's informed consent.
 
-Real issuance remains disabled. Before enabling it, complete and review the legal
+This foundation originally shipped with real issuance disabled; the current
+configuration is recorded above. For each real agreement, complete and review the legal
 parties and commercial terms; implement authenticated recipient delivery with
 revocation and expiry; finalize the human-readable signed document and its evidence
 package; establish retention and recovery procedures; and verify the complete real
@@ -332,7 +358,8 @@ smoothly unless reduced motion is requested; full-document reading is also
 available. The artist signer name is read-only and comes from the reviewed
 contract-details version. Submitted legal identity stays locked during address
 corrections; an authorized identity change requires closing and reissuing the
-request. Date of birth is not collected by this intake.
+request. The current intake includes date of birth; its required-field policy is
+owned by `content/agreement-intake.json`, not this historical foundation description.
 Studio separates **Review & sign** from **Legal identity** so the signing invitation
 is not confused with the once-requested identity form. Existing deep links remain
 unchanged.
@@ -344,9 +371,9 @@ application, sidebar, settings or workspace tools. Its Supabase session uses a
 separate necessary-session storage key. A verified invitation is required before
 the requested legal intake or shared focused signing reader is mounted.
 
-The new backend migration is local and disabled by default. Before live use, deploy
-and verify its restricted `contract_recipient` role, configure the custom access
-token hook, and verify code delivery through the existing email provider. Both
+The original backend migration defaulted to disabled. Deployment requires its
+restricted `contract_recipient` role, custom access
+token hook and verified code delivery through the existing email provider. Both
 new-user confirmation and passwordless email templates must display the OTP while
 preserving existing confirmation links. Do not enable invitations before testing
 that an invited token cannot call Studio APIs directly.
