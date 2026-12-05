@@ -1,5 +1,6 @@
 /* Pinned Store owners. Do not edit generated distributions in app/shared. */
 @import url('./workspace-tabs.css');
+@import url('./workspace-actions.css');
 @import url('./shared/agreement-rehearsal.css');
 @import url('./shared/verification-code.css');
 @import url('./neuroartan/assets/css/core/03-primitives/inline-feedback.generated.css');
@@ -105,9 +106,6 @@ html:has(.studio-header-frame)::-webkit-scrollbar,body:has(.studio-header-frame)
 .studio-loading-status { display:grid; place-items:center; min-block-size:var(--control-height-xl); }
 .studio-icon { display:block; inline-size:var(--icon-size-sm); block-size:var(--icon-size-sm); object-fit:contain; flex:none; }
 .studio-icon--mask { background-color:currentColor; mask:var(--studio-icon-source) center/contain no-repeat; -webkit-mask:var(--studio-icon-source) center/contain no-repeat; }
-.studio-hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--spacing-lg); }
-.studio-hero-actions > :is(a,button),.studio-account .ui-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--spacing-sm); min-block-size:var(--control-height-md); padding:var(--spacing-sm) var(--spacing-lg); border:0; border-radius:var(--account-field-radius); text-decoration:none; cursor:pointer; }
-.studio-hero-actions > :is(a,button):where(:not(.ui-button--primary)),.studio-account .ui-button:where(:not(.ui-button--primary)) { background:var(--control-bg-hover); color:var(--cv-text-primary); }
 .studio-hero-actions .studio-primary,.studio-account .studio-primary { background:var(--label-primary-action-background); color:var(--label-primary-action-text); }
 .studio-hero-actions .studio-primary img,.studio-account .studio-primary img { filter:brightness(0) invert(1); }
 .studio-account { display:grid; gap:var(--spacing-lg); inline-size:100%; min-inline-size:0; }

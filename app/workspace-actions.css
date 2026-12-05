@@ -1,0 +1,4 @@
+/* Shared workspace action groups. Studio owns this distribution source. */
+.studio-hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--spacing-lg); }
+.studio-hero-actions > :is(a,button),.studio-account .ui-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--spacing-sm); min-block-size:var(--control-height-md); padding:var(--spacing-sm) var(--spacing-lg); border:0; border-radius:var(--account-field-radius); text-decoration:none; cursor:pointer; }
+.studio-hero-actions > :is(a,button):where(:not(.ui-button--primary)),.studio-account .ui-button:where(:not(.ui-button--primary)) { background:var(--control-bg-hover); color:var(--cv-text-primary); }
