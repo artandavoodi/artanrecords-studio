@@ -1,6 +1,7 @@
 /* Pinned Store owners. Do not edit generated distributions in app/shared. */
 @import url('./workspace-tabs.css');
 @import url('./workspace-actions.css');
+@import url('./settings-layout.css');
 @import url('./shared/agreement-rehearsal.css');
 @import url('./shared/verification-code.css');
 @import url('./neuroartan/assets/css/core/03-primitives/inline-feedback.generated.css');

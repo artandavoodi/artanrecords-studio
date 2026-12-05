@@ -1,0 +1,15 @@
+/* Shared settings composition and actions. */
+.studio-partnership-themes { display:grid; gap:var(--spacing-md); padding-block:0 var(--spacing-lg); border-block-end:var(--border-width-hairline) solid var(--control-border-unified); }
+.studio-settings .studio-partnership-themes .ui-button { background:transparent; box-shadow:none; padding-inline:0; }
+.studio-partnership-themes [aria-pressed=false] { opacity:var(--state-opacity-muted); }
+.studio-settings { display:grid; grid-template-columns:var(--layout-home-platform-rail-width) minmax(0,1fr); gap:var(--spacing-xl); align-items:stretch; min-block-size:100%; }
+.studio-settings-navigation { min-inline-size:0; border-inline-end:var(--border-width-hairline) solid var(--control-border-unified); }
+.studio-settings-navigation-items { display:grid; gap:var(--layout-home-platform-nav-gap); position:sticky; inset-block-start:var(--site-header-height); padding-block:var(--spacing-lg); max-block-size:calc(100dvh - var(--site-header-height)); overflow:auto; box-sizing:border-box; }
+.studio-settings-content { min-inline-size:0; padding-block:var(--spacing-lg); }
+.studio-settings-group,.studio-content-section { display:grid; gap:var(--spacing-lg); }
+.studio-settings-group[hidden] { display:none; }
+.studio-settings-group > p { margin:0; font:var(--type-label); }
+.studio-settings-group > .ui-button { justify-self:start; }
+.studio-settings-group > h2,.studio-settings-group > section > h2,.studio-content-section > h2 { margin:0; font-size:var(--font-size-h3); font-weight:var(--font-weight-medium); }
+@media(max-width:1024px){.studio-settings { grid-template-columns:minmax(0,1fr); }.studio-settings-navigation { border:0; }.studio-settings-navigation-items { position:static; max-block-size:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--spacing-md); row-gap:var(--spacing-xs); }}
+:is(.studio-settings,[data-account-page]) .ui-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--spacing-sm); min-block-size:var(--control-height-md); padding:var(--spacing-sm) var(--spacing-lg); border:0; border-radius:var(--account-field-radius); background:var(--control-bg-hover); color:inherit; font:inherit; cursor:pointer; }

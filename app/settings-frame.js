@@ -1,0 +1,3 @@
+export function settingsFrame({id='settings',label='Settings topics',items,panels,icon,e,tabAttribute='data-settings-tab'}){
+ return `<section class="studio-settings" aria-label="${e(label)}"><div class="studio-settings-navigation" role="tablist" aria-label="${e(label)}"><div class="studio-settings-navigation-items">${items.map((item,index)=>`<button type="button" role="tab" id="${id}-tab-${e(item.id)}" aria-controls="${id}-${e(item.id)}" aria-selected="${index===0}" tabindex="${index===0?0:-1}" ${tabAttribute}="${e(item.id)}"${item.visible===false?' hidden':''}>${icon(item)}<span>${e(item.label)}</span></button>`).join('')}</div></div><div class="studio-settings-content">${panels}</div></section>`;
+}
