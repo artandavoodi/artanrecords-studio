@@ -1099,8 +1099,8 @@ test('release drafts preserve stories, lyrics and contributors without submissio
 });
 test('release covers validate square originals and save privately with a retryable draft',async({page})=>{
  const file=async(width,height)=>Buffer.from(await page.evaluate(({width,height})=>{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;canvas.getContext('2d').fillRect(0,0,width,height);return canvas.toDataURL('image/png').split(',')[1];},{width,height}),'base64');
- const cover=await file(1000,1000),requests=await mockBackend(page,{releaseCover:cover}),dialog=await openAccount(page);
- await dialog.locator('[name=email]').fill(user.email);await dialog.locator('[data-auth-form] [name=password]').fill('Test-password-123');await dialog.locator('[data-auth-submit]').click();await expect(page).toHaveURL(/\/profile\/$/);
+ const cover=await file(1000,1000),requests=await mockBackend(page,{releaseCover:cover});
+ await signInFixture(page);
  await page.goto('/releases/');await page.getByRole('tab',{name:'New release & drafts',exact:true}).click();const view=page.locator('[data-release-metadata]');await expect(view.locator('[data-release-controls]')).toBeVisible();
  const input=view.locator('[data-release-artwork] input[type=file]'),notice=view.locator('[data-cover-status]');
  await view.locator('[data-release-type=Single]').click();await view.locator('[data-release-step=details] [name=title]').fill('Artwork single');await view.locator('[data-release-go=tracks]').click();await view.locator('[data-track] [name=title]').fill('Artwork song');await view.locator('[data-release-go=artwork]').click();
