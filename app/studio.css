@@ -1,4 +1,5 @@
 /* Pinned Store owners. Do not edit generated distributions in app/shared. */
+@import url('./workspace-tabs.css');
 @import url('./shared/agreement-rehearsal.css');
 @import url('./shared/verification-code.css');
 @import url('./neuroartan/assets/css/core/03-primitives/inline-feedback.generated.css');
@@ -245,8 +246,6 @@ html[data-search-open] :is(.studio-header-tools,.site-menu-toggle) { opacity:var
 .studio-profile-help summary { cursor:pointer; list-style:none; }
 .studio-profile-help summary::-webkit-details-marker { display:none; }
 .studio-profile-actions { display:flex; flex-wrap:wrap; gap:var(--spacing-sm); }
-.studio-profile-tabs { display:flex; flex-wrap:wrap; gap:var(--spacing-lg); margin-block-end:0; }
-.studio-profile-tabs :is([role=tab],[data-release-go]) { justify-content:flex-start; font-size:var(--site-type-caption-size); }
 :is(#profile-details,#profile-catalogue,#profile-publication) { scroll-margin-block-start:var(--site-header-height); }
 .studio-identity { margin-block-start:var(--spacing-xl); }
 html[data-theme-effective=dark] :is(img.studio-icon:not([src$='/google.svg']),.ui-password-field__toggle-icon,.privacy-preferences img,.search-arrival-icon) { filter:brightness(0) invert(1); }

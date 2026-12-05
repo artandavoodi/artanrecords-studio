@@ -1,0 +1,6 @@
+/* Shared workspace tab controls. Studio owns this distribution source. */
+.studio-settings-navigation button,.studio-profile-tabs :is([role=tab],[data-release-go]) { display:flex; align-items:center; gap:var(--layout-home-platform-nav-item-gap); border:0; background:none; color:inherit; text-align:start; font:inherit; min-block-size:var(--control-height-md); padding:var(--spacing-sm) 0; cursor:pointer; opacity:var(--state-opacity-muted); transition:opacity var(--duration-base) var(--ease-standard); }
+.studio-settings-navigation .studio-icon { inline-size:var(--layout-home-platform-nav-icon-size); block-size:var(--layout-home-platform-nav-icon-size); }
+.studio-settings-navigation button:is([aria-selected=true],:hover,:focus-visible),.studio-profile-tabs :is([role=tab],[data-release-go]):is([aria-selected=true],[aria-current=step],:hover,:focus-visible) { opacity:var(--overlay-opacity-open); }
+.studio-profile-tabs { display:flex; flex-wrap:wrap; gap:var(--spacing-lg); margin-block-end:0; }
+.studio-profile-tabs :is([role=tab],[data-release-go]) { justify-content:flex-start; font-size:var(--site-type-caption-size); }

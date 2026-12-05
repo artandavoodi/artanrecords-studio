@@ -1,4 +1,5 @@
 import {readFile} from 'node:fs/promises';
+import {prepareAppearanceMarkup} from './appearance-markup.js';
 const root=new URL('./neuroartan/',import.meta.url);
 const publication=JSON.parse(await readFile(new URL('../assets/data/studio-legal.json',import.meta.url),'utf8'));
 const account=JSON.parse(await readFile(new URL('../content/account.json',import.meta.url),'utf8'));
@@ -24,11 +25,7 @@ export const cookieMarkup=(await platformFragment('assets/fragments/layers/websi
   .replace(/<(button|input)\b[^>]*data-cookie-consent-(?:toggle|subtoggle|category|subcategory)="([^"]+)"[^>]*>/g,(tag,element,key)=>account.preferences.unavailableCategories.includes(key)?tag.replace(/\schecked\b|aria-checked="true"/g,'').replace(/>$/,' disabled aria-disabled="true">'):tag)
   .replace('Artanrecords Studio\'s performance.','the service. Analytics are not connected and remain off.')
   .replace(/[\t ]+$/gm,'');
-export const appearanceMarkup=(await platformFragment('assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html'))
-  .replaceAll('home-platform-theme__mode-option"','ui-radio-list__item"')
-  .replaceAll('home-platform-theme__mode-grid"','ui-radio-list"')
-  .replaceAll('</span>\n        </button>','</span><span class="ui-radio-list__indicator" aria-hidden="true"></span>\n        </button>')
-  .replace('class="home-platform-theme__section-toggle-icon" aria-hidden="true">⌄','class="home-platform-theme__section-toggle-icon" aria-hidden="true"><img class="studio-icon" src="/app/neuroartan/registry/icons/public/assets/core/navigation/chevron/chevron-down.svg" alt="">');
+export const appearanceMarkup=prepareAppearanceMarkup(await platformFragment('assets/fragments/layers/website/home/platform-menu/settings/appearance/index.html'));
 let backgroundShell=await platformFragment('assets/fragments/layers/website/home/background/home-background-shell.html');
 for(const name of ['home-cinematic-wallpaper','home-hero-shader','home-breathing-circle','home-hero-matte']){
  const fragment=(await platformFragment('assets/fragments/layers/website/home/background/'+name+'.html')).replaceAll('="/assets/scenes/','="/app/neuroartan/assets/scenes/').replace('class="home-breathing-circle"','class="home-breathing-circle" data-visual-surface');
