@@ -5,16 +5,14 @@ const id='92000000-0000-0000-0000-000000000001';
 const user={id,aud:'authenticated',role:'authenticated',email:'artist@example.test',email_confirmed_at:'2026-10-20T00:00:00Z',created_at:'2026-10-20T00:00:00Z',app_metadata:{provider:'email'},user_metadata:{full_name:'Test artist'}};
 const access=[{alg:'HS256',typ:'JWT'},{sub:id,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600},'test-signature'].map(value=>Buffer.from(typeof value==='string'?value:JSON.stringify(value)).toString('base64url')).join('.');
 const session={access_token:access,refresh_token:'test-refresh-not-a-real-credential',token_type:'bearer',expires_in:3600,user};
-test('signed-out workspace routes show sign-in without mounting tools or requesting private records',async({page})=>{
+for(const path of ['/account/manage/','/settings/','/editor/','/shares/','/gallery/','/'])test(`signed-out workspace route ${path} shows sign-in without mounting tools or requesting private records`,async({page})=>{
  const requests=await mockBackend(page);
- for(const path of ['/account/manage/','/settings/','/editor/','/shares/','/gallery/','/']){
   await page.goto(path);await expect(page).toHaveURL(/\/account\/\?mode=login$/);
   await expect(page.locator('#account-title')).toHaveText('Sign in');
   await expect(page.locator('[data-auth-action=signup]')).toBeHidden();await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeHidden();
   await expect(page.locator('[data-auth-form]')).toBeVisible();
   await expect(page.locator('[data-platform-layout],[data-settings-tab],[data-artist-editor]')).toHaveCount(0);
   await expect(page.locator('[data-menu-toggle]')).toBeHidden();
- }
  expect(requests.some(request=>request.path.startsWith('/rest/v1/'))).toBe(false);
 });
 test('first-visit consent persists an explicit choice and cannot be dismissed as consent',async({page})=>{
