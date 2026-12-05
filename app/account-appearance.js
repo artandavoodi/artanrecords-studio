@@ -1,7 +1,7 @@
 import {showSaveConfirmation} from './neuroartan/assets/js/core/02-systems/toast.js';
 import presets from '../content/appearance.json' with {type:'json'};
 import account from '../content/account.json' with {type:'json'};
-import {resolveAppearanceTokens} from './overview.js';
+import {resolveAppearanceTokens} from './appearance-values.js';
 const effects=['breathing-circle','cinematic-background','hero-shader','matte-atmosphere'];
 const tokens=['accent','accentHover','background','text','surface','border'];
 export function appearanceValues(value){
