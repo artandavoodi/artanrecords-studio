@@ -1,6 +1,6 @@
 /* Shared Help Center composition. Consumers supply approved search and icons. */
 export function helpCenterMarkup(page,e,icon,searchMarkup){
- const topicLink=link=>`<a data-help-link data-help-description="${e(link.description||'')}" data-help-keywords="${e(link.keywords||'')}" href="${e(link.url)}"${link.body?` data-help-body="${e(JSON.stringify(link.body))}"`:''}>${e(link.label)}</a>`;
+ const topicLink=link=>`<a data-help-link data-help-title="${e(link.label)}" data-help-description="${e(link.description||'')}" data-help-keywords="${e(link.keywords||'')}" href="${e(link.url)}"${link.body?` data-help-body="${e(JSON.stringify(link.body))}"`:''}>${e(link.label)}</a>`;
  const groups=page.sections.filter(section=>section.id!=='contact').map(section=>`<section class="studio-help-topic" data-help-topic><h2>${e(section.title)}</h2><nav aria-label="${e(section.title)}">${section.links.map(topicLink).join('')}</nav></section>`).join('');
  const search=searchMarkup({title:e(page.searchLabel),titleId:'help-search',placeholder:e(page.searchLabel),icon})
   .replace('data-store-search','data-help-search').replace('<h2 id="help-search">','<h2 class="sr-only" id="help-search">')
@@ -15,7 +15,7 @@ export function bindHelpCenter(root,search,settings){
  const library=root.querySelector('[data-help-library]'),browse=root.querySelector('[data-help-browse]'),matches=root.querySelector('[data-help-matches]'),reading=root.querySelector('[data-help-reading]');
  const links=[...browse.querySelectorAll('[data-help-link]')];let previous;
  const index=links.map((link,index)=>({title:link.textContent,text:link.closest('[data-help-topic]').querySelector('h2').textContent+' '+link.dataset.helpDescription,keywords:link.dataset.helpKeywords,path:String(index)}));
- const open=link=>{if(!link.dataset.helpBody)return;previous=link;const article=reading.querySelector('article'),title=document.createElement('h2');title.textContent=link.textContent;article.replaceChildren(title);for(const text of JSON.parse(link.dataset.helpBody)){const p=document.createElement('p');p.textContent=text;article.append(p);}library.hidden=true;reading.hidden=false;article.focus({preventScroll:true});reading.scrollIntoView({block:'start'});};
+ const open=link=>{if(!link.dataset.helpBody)return;previous=link;const article=reading.querySelector('article'),title=document.createElement('h2');title.textContent=link.dataset.helpTitle;article.replaceChildren(title);for(const text of JSON.parse(link.dataset.helpBody)){const p=document.createElement('p');p.textContent=text;article.append(p);}library.hidden=true;reading.hidden=false;article.focus({preventScroll:true});reading.scrollIntoView({block:'start'});};
  root.addEventListener('click',event=>{const link=event.target.closest('a[data-help-body]');if(link&&root.contains(link)){event.preventDefault();open(link);}});
  root.querySelector('[data-help-back]').onclick=()=>{reading.hidden=true;library.hidden=false;previous?.focus({preventScroll:true});};
  const update=()=>{
