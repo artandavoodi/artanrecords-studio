@@ -16,11 +16,11 @@ try {
   if(!studioAccountSurface)bindNavigation(brand.labels);
   document.documentElement.dataset.enhanced='true';
 } catch(error){console.error(error);}
-const searchOpen=document.querySelector('[data-docs-search-open]');
-if(searchOpen){
+const searchOpen=[...document.querySelectorAll('[data-docs-search-open]')];
+if(searchOpen.length){
   const dialog=document.getElementById('store-search-dialog');
   const response=await fetch('/search.json',{cache:'no-store'});
   if(response.ok){const data=await response.json();await bindStoreSearch({search:data.labels});}
-  searchOpen.addEventListener('click',()=>{openDialog(dialog);dialog.dispatchEvent(new Event('store-search-open'));});
+  searchOpen.forEach(button=>button.addEventListener('click',()=>{openDialog(dialog);dialog.dispatchEvent(new Event('store-search-open'));}));
   dialog.querySelector('[data-search-close]').addEventListener('click',()=>dialog.close());
 }

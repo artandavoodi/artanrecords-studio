@@ -105,9 +105,8 @@ html[data-home-free-scroll]:has(main[data-fragment="home"]) { scroll-snap-type:n
   html[data-menu-open] .label-menu-theme, html[data-menu-open] .label-header-logo, html[data-header-drawer] .label-navigation .site-menu-toggle { animation: none; }
 }
 .discovery-feature a { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--featured-card-width)), 1fr)); gap: var(--spacing-xl); align-items: center; text-decoration: none; }
-.label-home-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
-.label-home-actions a[href], .label-actions a[href] { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--control-height-md); max-inline-size: 100%; box-sizing: border-box; padding: var(--spacing-sm) var(--spacing-lg); border:0; border-radius: var(--radius-md); background: transparent; color: var(--cv-text-primary); text-decoration: none; text-align: center; font-size:var(--site-type-body-size); font-weight: var(--font-weight-semibold); transition: background-color var(--duration-base) var(--ease-standard),opacity var(--duration-base) var(--ease-standard); }
-.label-home-actions a:hover, .label-home-actions a:focus-visible, .label-actions a:hover, .label-actions a:focus-visible { outline:none; background:var(--control-bg-hover); text-decoration: none; }
+.label-home-actions,.label-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+.label-home-actions a[href], .label-actions a[href] { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--control-height-md); max-inline-size: 100%; box-sizing: border-box; padding: var(--spacing-sm) var(--spacing-lg); border:0; border-radius: var(--radius-md); background: transparent; color: var(--cv-text-primary); text-decoration: none; text-align: center; font-size:var(--site-type-body-size); font-weight: var(--font-weight-semibold); opacity:var(--opacity-full); outline:none; transition:none; }
 .label-home-actions a[data-emphasis="primary"], .label-actions a[data-emphasis="primary"] { background:var(--label-primary-action-background); color:var(--label-primary-action-text); }
 .label-actions a:has(> img) { gap:var(--spacing-sm); }
 .label-actions a > img { inline-size:var(--icon-size-md); block-size:var(--icon-size-md); flex-shrink:0; }

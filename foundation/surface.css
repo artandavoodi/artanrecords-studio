@@ -14,3 +14,20 @@
 .surface-header-actions { display:flex; align-items:center; }
 .surface-search-toggle { display:inline-flex; align-items:center; justify-content:center; border:0; padding:var(--spacing-sm); background:none; color:inherit; cursor:pointer; }
 .surface-search-toggle img { inline-size:var(--icon-size-md); block-size:var(--icon-size-md); }
+.site-section.documentation-surface { padding-block:var(--spacing-xl); }
+.documentation-surface .document-reader__breadcrumb { font:var(--type-label); }
+.documentation-surface .surface-section > h2 { font-size:var(--font-size-h3); font-weight:var(--font-weight-medium); margin:0; }
+.docs-home__header { display:grid; gap:var(--spacing-lg); padding-block:0 var(--spacing-lg); }
+.docs-home__header :is(h1,p) { margin:0; }
+.docs-home__header > p { max-inline-size:var(--reading-width-md); }
+.docs-home__search { display:inline-flex; align-items:center; justify-self:start; gap:var(--spacing-md); padding:var(--spacing-md) 0; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.docs-home__search img { inline-size:var(--icon-size-md); block-size:var(--icon-size-md); }
+.docs-home__topics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--spacing-xl); }
+.docs-home__topics > section { display:grid; align-content:start; gap:var(--spacing-md); padding-block:var(--spacing-lg); border-block-start:var(--border-width-hairline) solid var(--control-border-unified); }
+.docs-home__topics :is(h2,p) { margin:0; }
+.docs-home__topics h2 { font-size:var(--font-size-h3); }
+.docs-home__topics p { font:var(--type-label); color:var(--text-secondary-color); }
+.docs-home__topics nav { display:grid; gap:var(--spacing-xs); }
+.document-reader--article[data-reader-progress] { grid-template-columns:minmax(0,1fr); }
+@media(max-width:640px){.docs-home__topics { grid-template-columns:minmax(0,1fr); }}
+@media(max-width:1024px), (pointer:coarse){.document-reader--article[data-reader-progress] :is(.document-reader__article,.document-reader__toc) { grid-row:2; }}
