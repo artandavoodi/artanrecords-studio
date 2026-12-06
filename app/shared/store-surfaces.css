@@ -12,7 +12,7 @@ dialog form { max-inline-size:none; }
 .store-search form { max-inline-size:none; }
 .store-search-field { display:flex; align-items:center; gap:var(--nav-institutional-search-shell-gap); min-block-size:var(--nav-institutional-search-shell-min-height); }
 .store-search-field img { inline-size:var(--nav-institutional-search-icon-size); block-size:var(--nav-institutional-search-icon-size); }
-.store-search-field .ui-field { min-inline-size:0; border:0; background:transparent; font-size:var(--nav-institutional-search-input-size); font-weight:var(--nav-institutional-search-input-weight); line-height:var(--nav-institutional-search-input-line-height); }
+.store-search-field .ui-field { flex:1; inline-size:0; min-inline-size:0; border:0; background:transparent; font-size:var(--nav-institutional-search-input-size); font-weight:var(--nav-institutional-search-input-weight); line-height:var(--nav-institutional-search-input-line-height); }
 .store-search-field input::-webkit-search-cancel-button,.store-search-field input::-webkit-search-decoration { -webkit-appearance:none; display:none; }
 .store-search-field .global-close-button { flex:0 0 auto; }
 [data-search-results] { display:grid; gap:var(--nav-institutional-search-list-gap); }
