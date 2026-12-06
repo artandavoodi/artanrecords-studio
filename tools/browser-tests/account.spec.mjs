@@ -31,7 +31,11 @@ test('Help Center searches topics and keeps contact available',async({page})=>{
  const helpSearch=page.getByRole('searchbox',{name:'Search help',exact:true});
  await helpSearch.fill('artwork');
  await expect(page.locator('[data-help-link]:visible')).toHaveCount(1);
- await expect(page.locator('[data-help-link]:visible')).toHaveText('Artwork requirements');
+ await expect(page.locator('[data-help-link]:visible strong')).toHaveText('Artwork requirements');
+ await helpSearch.fill('When will I get paid?');
+ await expect(page.locator('[data-help-matches] strong')).toHaveText('Payment requirements');
+ await expect(page.locator('[data-help-matches] a')).toHaveAttribute('href','https://docs.artanrecords.com/payments/');
+ await expect(page.locator('.studio-help-contact a')).toHaveClass(/ui-button--primary/);
  await page.locator('[data-help-center]').getByRole('button',{name:'Clear search',exact:true}).click();
  await expect(page.locator('[data-help-topic]:visible')).toHaveCount(5);
  await helpSearch.fill('no-such-topic');
