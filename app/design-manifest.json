@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/artan-store",
-  "revision": "5cdd0d49a2293ee73446371a1252334921a34137",
+  "revision": "a9434a975a1b012a4fd9140d8863ed2ffb4343ed",
   "files": {
     "buttons.css": "494622316829864e0f4030bc0916a2ac792120a61fc4e632f6ed18a739547c43",
     "password-field.css": "2f6bad49c2e0ffcb7f1125ea71e4a21532cfec9ee9530ccebe2f8247cfe522a1",
@@ -8,6 +8,6 @@
     "close-button.js": "3f5bde8e08d4f1e18cad86394b6d16ac083faa66edb00e0a63e0a8d86f074e01",
     "search.js": "41d1e23049bbe9447e2292544ce2fed669cae4b59c8aa61a00099e173555a768",
     "dialogs.js": "7097bbd9d4963bbf81c55a696787f42d743cb6f5e18889e33feb9bd86f80cb64",
-    "store-surfaces.css": "91f6ba1f084b45b81bac5a3909d341bcade5443e73ccd8fd366cab2b8f3bf74f"
+    "store-surfaces.css": "1421bf73747ee7fe82a06afc48403a461e98afcb64b4b2717a5ce760edb16cb0"
   }
 }
