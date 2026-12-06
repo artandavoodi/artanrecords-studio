@@ -3,13 +3,17 @@
 ## Searchable Help Center - 2026-12-06
 
 Help Center groups release preparation, agreements, income, account controls and
-Studio guidance. Its search filters configured topic links locally using the
-shared search matcher, field and clear control; it does not search private artist
-records or create a support ticket. All topics remain in the initial markup,
-and the label contact link remains available when a search has no matches.
+Studio guidance. Its local search ranks configured topics and descriptions,
+ignores configured question words and labels related matches when no exact
+combination matches. It does not search private artist records or create a support
+ticket. All topics remain in the initial markup, and the label contact action
+remains available when a search has no matches.
 Content and destinations are owned by the Help Center page in `content/site.json`;
-`app/help-render.mjs`, `app/help.js` and `app/help.css` own rendering, filtering and
-responsive composition. The shared Settings and agreement systems are unchanged.
+`app/help-center.mjs` and `app/help.css` own the reusable renderer, search behavior,
+article navigation and layout. Studio's adapters bind the approved search field,
+matcher and theme-aware action icons. Control Center pins those same components
+and supplies its own staff topics; its full Help document is generated from that
+topic collection. The shared Settings and agreement systems are unchanged.
 
 ## Verification and release priorities - 2026-12-05
 

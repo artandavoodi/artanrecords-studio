@@ -36,6 +36,11 @@ test('Help Center searches topics and keeps contact available',async({page})=>{
  await expect(page.locator('[data-help-matches] strong')).toHaveText('Payment requirements');
  await expect(page.locator('[data-help-matches] a')).toHaveAttribute('href','https://docs.artanrecords.com/payments/');
  await expect(page.locator('.studio-help-contact a')).toHaveClass(/ui-button--primary/);
+ for(const theme of ['light','dark']){
+  await page.evaluate(theme=>window.NeuroartanTheme.applyThemeState({theme}),theme);
+  const action=page.locator('.studio-help-contact a');
+  expect(await action.locator('.studio-icon--mask').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe(await action.evaluate(node=>getComputedStyle(node).color));
+ }
  await page.locator('[data-help-center]').getByRole('button',{name:'Clear search',exact:true}).click();
  await expect(page.locator('[data-help-topic]:visible')).toHaveCount(5);
  await helpSearch.fill('no-such-topic');

@@ -15,6 +15,7 @@
 .studio-help-reading { display:grid; gap:var(--spacing-xl); }
 .studio-help-reading > button { justify-self:start; }
 .studio-help-reading article { display:grid; gap:var(--spacing-lg); scroll-margin-block-start:var(--site-header-height); }
+.studio-help-reading article > h2 { font-size:var(--font-size-h3); font-weight:var(--font-weight-medium); }
 .studio-help-contact { display:grid; gap:var(--spacing-md); padding-block:var(--spacing-lg); border-block-start:var(--border-width-hairline) solid var(--control-border-unified); }
 .studio-help [hidden] { display:none; }
 @media(max-width:640px){.studio-help-topics { grid-template-columns:minmax(0,1fr); }}
