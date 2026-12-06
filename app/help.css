@@ -1,0 +1,13 @@
+/* Help content uses the shared search field and workspace typography. */
+.studio-help { display:grid; gap:var(--spacing-xl); }
+.studio-help .store-search { display:grid; inline-size:100%; max-inline-size:none; margin:0; gap:var(--spacing-lg); }
+.studio-help .store-search [role=status]:empty { display:none; }
+.studio-help-topics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--spacing-xl); }
+.studio-help-topic { min-inline-size:0; display:grid; align-content:start; gap:var(--spacing-md); padding-block:var(--spacing-lg); border-block-start:var(--border-width-hairline) solid var(--control-border-unified); }
+.studio-help :is(h2,p) { margin:0; }
+.studio-help h2 { font:var(--type-label); color:var(--cv-text-primary); }
+.studio-help-topic nav { display:grid; gap:var(--spacing-md); }
+.studio-help a { color:var(--cv-text-primary); font-size:var(--site-type-caption-size); text-decoration:none; overflow-wrap:anywhere; }
+.studio-help-contact { display:grid; gap:var(--spacing-md); padding-block:var(--spacing-lg); border-block-start:var(--border-width-hairline) solid var(--control-border-unified); }
+.studio-help [hidden] { display:none; }
+@media(max-width:640px){.studio-help-topics { grid-template-columns:minmax(0,1fr); }}

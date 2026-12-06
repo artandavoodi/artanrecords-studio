@@ -1,5 +1,16 @@
 # Artanrecords Studio
 
+## Searchable Help Center - 2026-12-06
+
+Help Center groups release preparation, agreements, income, account controls and
+Studio guidance. Its search filters configured topic links locally using the
+shared search matcher, field and clear control; it does not search private artist
+records or create a support ticket. All topics remain in the initial markup,
+and the label contact link remains available when a search has no matches.
+Content and destinations are owned by the Help Center page in `content/site.json`;
+`app/help-render.mjs`, `app/help.js` and `app/help.css` own rendering, filtering and
+responsive composition. The shared Settings and agreement systems are unchanged.
+
 ## Verification and release priorities - 2026-12-05
 
 The linked backend reports the private invitation portal and real agreement

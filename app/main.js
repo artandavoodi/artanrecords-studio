@@ -8,6 +8,7 @@ import {bindAccountAppearance} from './account-appearance.js';
 import {bindVisualLayers} from './visual-layers.js';
 import {bindWorkspace} from './workspace.js';
 import {bindSearch} from './search.js';
+import {bindHelp} from './help.js';
 import {bindBilling} from './billing.js';
 import {bindChrome} from './chrome.js';
 import {bindPlatform} from './platform.js';
@@ -62,6 +63,7 @@ if(publicRoute){
 await bindPreferences();
 await bindVisualLayers();
 bindSearch();
+bindHelp();
 const chrome=bindChrome();
 document.querySelectorAll('.studio-account input:not([type=checkbox]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),.studio-account textarea,.studio-account select:not(.ui-dropdown)').forEach(field=>field.classList.add('ui-field'));
 document.querySelectorAll('.studio-account button:not(.ui-password-field__toggle,.studio-photo-action,.global-close-button,.ui-reorder-handle,.ui-icon-button)').forEach(button=>button.classList.add('ui-button'));

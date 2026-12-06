@@ -23,13 +23,30 @@ test('first-visit consent persists an explicit choice and cannot be dismissed as
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('neuroartan.cookieConsent')).preferences['experience-preferences'])).toBe(true);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('neuroartan.cookieConsent')).preferences['analytics-performance'])).toBe(false);
 });
+test('Help Center searches topics and keeps contact available',async({page})=>{
+ await mockBackend(page);await signInFixture(page);await page.goto('/help/');
+ await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
+ await expect(page.getByRole('heading',{name:'Help Center',exact:true})).toBeVisible();
+ await expect(page.locator('[data-help-topic]')).toHaveCount(5);
+ const helpSearch=page.getByRole('searchbox',{name:'Search help',exact:true});
+ await helpSearch.fill('artwork');
+ await expect(page.locator('[data-help-link]:visible')).toHaveCount(1);
+ await expect(page.locator('[data-help-link]:visible')).toHaveText('Artwork requirements');
+ await page.locator('[data-help-center]').getByRole('button',{name:'Clear search',exact:true}).click();
+ await expect(page.locator('[data-help-topic]:visible')).toHaveCount(5);
+ await helpSearch.fill('no-such-topic');
+ await expect(page.locator('[data-help-center] [role=status]')).toContainText('No matching topics');
+ await expect(page.locator('main a[href="https://artanrecords.com/contact/"]')).toBeVisible();
+ await page.locator('[data-help-center]').getByRole('button',{name:'Clear search',exact:true}).click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:test.info().outputPath('help-center.png')});
+});
 test('Account is standalone and Help Center is last without a workspace footer',async({page})=>{
  await mockBackend(page);await signInFixture(page);await page.goto('/help/');
  await expect(page.locator('html')).not.toHaveAttribute('data-page-loading');
  await expect(page.getByRole('heading',{name:'Help Center',exact:true})).toBeVisible();
  await expect(page.locator('.studio-footer')).toHaveCount(0);
  await expect(page.locator('main a[href="https://artanrecords.com/contact/"]')).toBeVisible();
- await page.screenshot({path:test.info().outputPath('help-center.png')});
  const links=page.locator('#studio-workspace-navigation a');
  expect((await links.allTextContents()).slice(-4)).toEqual(['Artist profile','Account','Settings','Help Center']);
  await page.goto('/settings/#security');

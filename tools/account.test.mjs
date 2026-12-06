@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {configured,resolveUser,profileValues,privatePhone,validPhoto,requestGoogleSignIn,readAccountCallback} from '../app/account.js';
 import {readConsentChoice} from '../app/appearance.js';
+import {helpMarkup} from '../app/help-render.mjs';
+test('Help topics use real routes and keep contact outside filtered results',async()=>{
+ const site=JSON.parse(await readFile(new URL('../content/site.json',import.meta.url),'utf8'));
+ const help=site.pages.find(page=>page.path==='/help/'),routes=new Set(site.pages.map(page=>page.path));
+ assert.equal(new Set(help.sections.map(section=>section.id)).size,help.sections.length);
+ for(const section of help.sections)for(const link of section.links){
+  if(link.url.startsWith('/'))assert.ok(routes.has(link.url.split('#')[0]),link.url);
+  else assert.ok(['https://docs.artanrecords.com','https://artanrecords.com'].includes(new URL(link.url).origin));
+ }
+ const markup=helpMarkup(help,String,()=>'<span></span>');
+ assert.ok(markup.includes('data-help-search'));
+ assert.ok(!markup.includes('data-store-search'));
+ assert.equal((markup.match(/data-help-link/g)||[]).length,16);
+ assert.ok(markup.indexOf('studio-help-contact')>markup.lastIndexOf('data-help-link'));
+});
 test('expired and invalid consent cannot authorize persistent appearance storage',()=>{
  const record={state:'accepted',expires:100,preferences:{'experience-preferences':true}};
  const storage={getItem:()=>JSON.stringify(record)};assert.equal(readConsentChoice(storage,99),'allow');assert.equal(readConsentChoice(storage,100),null);record.expires='forever';assert.equal(readConsentChoice(storage,1),null);record.expires=100;record.state='pending';assert.equal(readConsentChoice(storage,1),null);
