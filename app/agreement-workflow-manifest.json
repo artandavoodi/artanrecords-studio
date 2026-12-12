@@ -1,6 +1,6 @@
 {
   "source": "artandavoodi/control-center",
-  "revision": "a9bf1f008f7165f8df5a27051a3df2259f12c6b2",
+  "revision": "1bbde2b9ba7733d1002dd5dd53698e47269d577a",
   "files": {
     "app/shared/record-options.js": "6c0405f572cff7bd261f608f00ce923a831af7320df5d61d4c36ac3ee08722fa",
     "app/shared/signature-library.js": "2fafa5dc75b18f6a5041181c5dc7095b8e9967a42e75de61c02e517953c92907",
@@ -10,7 +10,7 @@
     "app/shared/agreement-pdf-view.js": "9986755abb850c6b0428b6501b414af8d055a9885bceec65639972e82967ddef",
     "app/shared/agreement-print.css": "0856c0015014080ba1bd491a013fcaafee1cc9785c53a2e7280a125e05baa4ac",
     "app/shared/agreement-signature.js": "237bd4deb98cf24ec263b79385d6922e5c603ca7fe58a9e9c4021b1cae8ee72e",
-    "app/shared/agreement-guide.js": "b0cc99ccb60061b8efb8c01ff6463d5970d5847cdf3d7a630f48acf91f71f1f5",
+    "app/shared/agreement-guide.js": "d7c0a25337aff458097d73ddc7a8b9a1a850428952a5e187b2fb7410cf34d21d",
     "app/shared/NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
     "app/shared/NotoSans-LICENSE.txt": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
     "app/shared/agreement-rehearsal.css": "8e2b689823eb2c9b4f44c6d4f5995524edb45f3a2f778a5611bc606691e310a5",
