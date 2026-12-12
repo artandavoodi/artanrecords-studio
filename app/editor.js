@@ -1,3 +1,4 @@
+import {measurePreviewViewport} from './preview-viewport.js';
 import config from '../assets/data/artists/editor.json';
 import {validArtistDesign} from '../assets/js/layers/site/artist-design.js';
 import {showArtistSaveConfirmation} from './artist-save.js';
@@ -58,7 +59,7 @@ export async function bindArtistEditor({client,resolveUser}){
  document.addEventListener('keydown',event=>{if(event.key!=='Escape'||document.querySelector('dialog[open]'))return;if(!panel.hidden){setTools(false);tools.focus();}else setFocus(false);});
  const status=root.querySelector('[data-editor-status]'),frame=root.querySelector('iframe'),controls=[...root.querySelectorAll('[data-editor-focus],[data-editor-tools],[data-editor-font-select],[data-editor-size],[data-editor-section],[data-editor-reset],[data-editor-profile-open],[data-editor-presentation] input,[data-editor-presentation] select,[data-editor-presentation] button,[data-editor-gallery] input,[data-editor-gallery] select,[data-editor-gallery] button')];controls.forEach(item=>item.disabled=true);
  const canvas=root.querySelector('.studio-editor-canvas'),viewport=root.querySelector('.studio-editor-viewport');let device=editor.views[0];
- const measurePreview=()=>{const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;const scale=Math.min(1,width/device.width);viewport.style.setProperty('--preview-width',device.width+'px');viewport.style.setProperty('--preview-height',height/scale+'px');viewport.style.setProperty('--preview-scale',String(scale));viewport.style.setProperty('--preview-offset',Math.max(0,(width-device.width*scale)/2)+'px');};
+ const measurePreview=()=>measurePreviewViewport(canvas,viewport,device.width);
  const observer=new ResizeObserver(measurePreview);observer.observe(canvas);
  for(const button of root.querySelectorAll('[data-editor-view]'))button.onclick=()=>{device=editor.views.find(item=>item.id===button.dataset.editorView);for(const item of root.querySelectorAll('[data-editor-view]'))item.setAttribute('aria-pressed',String(item===button));measurePreview();};
  if(!client)return;
