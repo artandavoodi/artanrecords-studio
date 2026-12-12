@@ -1,3 +1,4 @@
+import {createColourField} from './colour-field.js';
 import config from '../content/graphics.json' with {type:'json'};
 import {showArtistSaveConfirmation as showSaveConfirmation} from './artist-save.js';
 import {colourAssignments,assignmentSelection,assignmentUnavailable} from './graphics-values.js';
@@ -95,13 +96,8 @@ export async function bindGraphics({client,resolveUser}){
  };
  const append=(color,assignment='')=>{
   if(fields.children.length>=config.maxColors)return;
-  const row=document.createElement('div');row.className='studio-color-field';row.setAttribute('role','group');row.setAttribute('aria-label','Artist colour');
-  const picker=document.createElement('input');picker.type='color';picker.value=color;picker.setAttribute('aria-label','Choose artist colour');
-  const hex=document.createElement('input');hex.type='text';hex.className='ui-field';hex.value=color;hex.pattern='#[0-9a-fA-F]{6}';hex.maxLength=7;hex.required=true;hex.setAttribute('aria-label','Artist colour hex code');
-  const remove=document.createElement('button');remove.type='button';remove.className='studio-color-remove global-close-button';remove.setAttribute('aria-label','Remove colour');remove.title='Remove colour';remove.onclick=()=>{row.remove();add.disabled=fields.children.length>=config.maxColors;syncSwatches();};
-  const label=document.createElement('label'),select=document.createElement('select');label.className='studio-colour-assignment';select.className='ui-field';select.dataset.colourAssignment='';select.setAttribute('aria-label','Assign colour');
-  for(const option of config.assignments){const item=document.createElement('option');item.value=option.id;item.textContent=option.label;select.append(item);}select.value=assignment;select.onchange=syncSwatches;label.append(select);
-  picker.oninput=()=>{hex.value=picker.value;syncSwatches();};hex.oninput=()=>{if(/^#[0-9a-f]{6}$/i.test(hex.value))picker.value=hex.value;syncSwatches();};row.append(picker,hex,label,remove);fields.append(row);window.NeuroartanCloseButtons?.initCloseButtonPrimitive(row);add.disabled=fields.children.length>=config.maxColors;syncSwatches();
+  const row=createColourField({color,assignment,assignments:config.assignments,labels:config.fieldLabels,onChange:syncSwatches,onRemove:entry=>{entry.remove();add.disabled=fields.children.length>=config.maxColors;syncSwatches();},initializeClose:entry=>window.NeuroartanCloseButtons?.initCloseButtonPrimitive(entry)});
+  fields.append(row);add.disabled=fields.children.length>=config.maxColors;syncSwatches();
  };
  add.onclick=()=>{if(fields.children.length<config.maxColors)append('#000000');};
  const colourDialog=form.querySelector('#artist-colour-picker');
