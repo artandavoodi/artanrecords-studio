@@ -296,9 +296,6 @@ html[data-theme-effective=dark] :is(img.studio-icon:not([src$='/google.svg']),.u
 .studio-agreements .studio-contract-reference > summary,.studio-agreements [data-intake-history] > summary { font-size:var(--site-type-caption-size); color:var(--cv-text-secondary); }
 .studio-agreements details[open] > summary > .studio-icon { transform:rotate(180deg); }
 .studio-graphics .studio-content-card > header button { inline-size:auto; border:0; background:none; }
-.studio-colour-options { display:flex; align-items:center; gap:var(--spacing-md); margin-block-start:var(--spacing-lg); }
-.studio-colour-options [data-colour-swatches] { display:flex; flex-wrap:wrap; gap:var(--spacing-md); }
-.studio-account .studio-colour-options [data-colour-swatch] { inline-size:var(--icon-size-lg); block-size:var(--icon-size-lg); min-block-size:0; padding:0; border:var(--border-width-hairline) solid var(--cv-text-primary); border-radius:50%; }
 .studio-colour-dialog > p { margin-block:var(--spacing-lg); }
 .studio-colour-dialog { inline-size:min(var(--size-full),var(--reading-width-md)); }
 [data-navigation-links],[data-navigation-row] { display:grid; gap:var(--spacing-md); margin-block:var(--spacing-md); }
