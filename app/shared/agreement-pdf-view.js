@@ -1,6 +1,7 @@
 import {getDocument,GlobalWorkerOptions} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerSource from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import printStyles from '../../../../../css/layers/control-center/shared/agreement-print.css';
+import {showLoading} from './loading-state.js';
 
 export async function printAgreementPdf(urlPromise,title){
  const view=window.open('','_blank');if(!view)throw Error('Allow the print window in your browser, then try again.');view.opener=null;
@@ -9,6 +10,7 @@ export async function printAgreementPdf(urlPromise,title){
 
 let workerUrl;
 export async function renderAgreementPdf(container,url){
+ const loading=showLoading(container,'Loading document');
  if(!workerUrl){workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));GlobalWorkerOptions.workerSrc=workerUrl;}
  const task=getDocument({url,isEvalSupported:false});let pdf;
  try{
@@ -21,6 +23,6 @@ export async function renderAgreementPdf(container,url){
    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
    const text=await page.getTextContent();canvas.textContent=text.items.map(item=>item.str||'').join(' ');fragment.append(canvas);page.cleanup();
   }
-  if(!container.isConnected)return;container.replaceChildren(fragment);
- }finally{await task.destroy();}
+  if(!container.isConnected)return;loading.finish(fragment);
+ }catch(error){loading.fail('The document could not be opened. Try again.');throw error;}finally{await task.destroy();}
 }
