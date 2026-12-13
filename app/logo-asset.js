@@ -1,4 +1,5 @@
-function logoSvg(text){
+export function logoSvg(text){
+ if(typeof text!=='string'||new TextEncoder().encode(text).length>2097152||/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(text))throw Error('Use a self-contained SVG up to 2 MB.');
  const doc=new DOMParser().parseFromString(text,'image/svg+xml'),svg=doc.documentElement;
  const namespace='http://www.w3.org/2000/svg',editors=new Set(['http://www.inkscape.org/namespaces/inkscape','http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd']);
  const shapes=new Set(['svg','g','path','circle','ellipse','rect','line','polyline','polygon','defs','linearGradient','radialGradient','stop','clipPath','title','desc']);
@@ -14,6 +15,7 @@ function logoSvg(text){
   for(const attribute of [...element.attributes]){
    if(editors.has(attribute.namespaceURI)||attribute.namespaceURI==='http://www.w3.org/2000/xmlns/'){if(attribute.name!=='xmlns')element.removeAttributeNode(attribute);continue;}
    if(/^on/i.test(attribute.name)||/href/i.test(attribute.name))throw Error('Remove scripts and external references from the SVG.');
+   if(/[\\]|\/\*|\*\/|@|expression\s*\(|var\s*\(/i.test(attribute.value))throw Error('Use self-contained SVG attributes.');
    checkReference(attribute.value);
    if(attribute.name==='style'){
     if(/@import|expression\s*\(/i.test(attribute.value))throw Error('Remove active styles from the SVG.');
@@ -23,6 +25,8 @@ function logoSvg(text){
    }else if(attribute.namespaceURI||!attributes.has(attribute.name))element.removeAttributeNode(attribute);
   }
  }
+ if(!svg.querySelector('path[d],rect,circle,ellipse,line,polyline,polygon'))throw Error('The SVG contains no vector artwork.');
+ if(svg.querySelectorAll('*').length>10000)throw Error('Choose a simpler SVG.');
  return new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'});
 }
 
@@ -47,6 +51,6 @@ export async function exportLogo(file,config){
   const fitted=document.createElement('canvas');fitted.width=right-left+1;fitted.height=bottom-top+1;
   fitted.getContext('2d').drawImage(canvas,left,top,fitted.width,fitted.height,0,0,fitted.width,fitted.height);
   const blob=await new Promise(resolve=>fitted.toBlob(resolve,'image/png'));if(!blob)throw Error('The logo could not be exported.');
-  return {original:new Blob([bytes],{type:png?'image/png':'image/svg+xml'}),display:blob};
+  return {original:new Blob([bytes],{type:png?'image/png':'image/svg+xml'}),source,display:blob};
  }finally{URL.revokeObjectURL(url);}
 }
