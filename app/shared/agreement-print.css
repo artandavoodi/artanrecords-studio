@@ -3,5 +3,8 @@ body { margin:0; color:#20252b; background:#fff; font:11pt/1.6 Georgia,serif; }
 img { width:160pt; height:auto; }
 h1 { font-size:18pt; line-height:1.3; }
 article { white-space:pre-wrap; overflow-wrap:anywhere; }
-body.agreement-pdf-print { margin:0; overflow:hidden; }
-.agreement-pdf-print > iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
+body.agreement-pdf-print { margin:0; }
+body.agreement-pdf-print[aria-busy=true] { display:grid; min-height:100vh; place-items:center; }
+.agreement-pdf-print > canvas { display:block; width:100%; height:auto; break-after:page; }
+.agreement-pdf-print > canvas:last-child { break-after:auto; }
+@media print { @page { margin:0; } .agreement-pdf-print > canvas { width:210mm; height:297mm; object-fit:contain; } }
