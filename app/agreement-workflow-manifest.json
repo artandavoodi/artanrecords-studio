@@ -1,20 +1,20 @@
 {
   "source": "artandavoodi/control-center",
-  "revision": "bd9444ca796a15d4551effbb72aa3c7be93326f7",
+  "revision": "3cc9fe2ac2bea4d763a9c85fd73f64d44d91f71b",
   "files": {
     "app/shared/record-options.js": "bbe46fd62bb4b088bf71eb65f5f9f917f287a1994e9c0a1554211b6cf2ed194d",
-    "app/shared/signature-library.js": "2fafa5dc75b18f6a5041181c5dc7095b8e9967a42e75de61c02e517953c92907",
+    "app/shared/signature-library.js": "64d622151cf581b20e10f5e3d01e78d4612e1867a27edec0ca77bf4d91f9091a",
     "assets/brand/email-wordmark.png": "44ff8c2aedeed1dd1f370b32ada70ba6ebcc71c1c4d636a109738004d3df8c93",
     "app/shared/agreement-rehearsal.js": "ac481911a57e4f0c7bb21ff2549c3f275dfff6f20deeaf3aa13df3883e3b9e81",
     "app/shared/agreement-pdf.js": "bd8599550456188d78641c04ae48e0526e4f089984c14c8393653e417042cb93",
     "app/shared/agreement-pdf-view.js": "43319d962ba1e5015e5aeb3fab43d55cd2e344e2f571f4f6e55288dda35d2da4",
     "app/shared/loading-state.js": "002d64941d504260f7afecd581f0650b6014643f7103571e3425cfe278b08758",
     "app/shared/agreement-print.css": "b3df1a5fb346108514f2fe39af55d1259530c64cd60969deab567074e1d6aa00",
-    "app/shared/agreement-signature.js": "237bd4deb98cf24ec263b79385d6922e5c603ca7fe58a9e9c4021b1cae8ee72e",
-    "app/shared/agreement-guide.js": "4522aa4b2485cd13f1e035f4c62527c8d0416b54ab32cfb5404aa639192fd501",
+    "app/shared/agreement-signature.js": "903bcc056af064d47ec2938d1754a45460b8a704248f0c3b6b59955edfada5aa",
+    "app/shared/agreement-guide.js": "438d6d4249d61b38f519d6a89814fa4f69d0d0a88e27691ee8327c40e324c524",
     "app/shared/NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
     "app/shared/NotoSans-LICENSE.txt": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
-    "app/shared/agreement-rehearsal.css": "8e2b689823eb2c9b4f44c6d4f5995524edb45f3a2f778a5611bc606691e310a5",
+    "app/shared/agreement-rehearsal.css": "066f3783d60b14be5a3f87f74e7e7d723b0af8dac4eb0d3643a44522200e1f44",
     "content/agreement-rehearsal.json": "1397d113ceba4a9089b337d58c0802fb358fa801686f815f3d57f6f403599ec7"
   }
 }

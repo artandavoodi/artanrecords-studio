@@ -87,7 +87,7 @@
 .agreement-focus > header { position:sticky; inset-block-start:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); padding:var(--spacing-lg); border-block-end:var(--border-width-hairline) solid var(--control-center-border,var(--cv-border)); background:var(--bg-color,var(--cv-page-bg)); }
 .agreement-focus > header h2 { margin:0; font-size:inherit; }
 .agreement-focus [data-envelope-content] { max-inline-size:80ch; margin-inline:auto; padding:var(--spacing-lg); }
-.agreement-signature-dialog { box-sizing:border-box; inline-size:calc(100% - var(--spacing-xl)); max-inline-size:680px; max-block-size:90dvh; overflow:auto; padding:var(--spacing-lg); color:var(--control-center-text,var(--cv-text)); background:var(--control-center-surface,var(--cv-page-bg)); border:var(--border-width-hairline) solid var(--control-center-border,var(--cv-border)); }
+.agreement-signature-dialog { box-sizing:border-box; inline-size:calc(100% - var(--spacing-xl)); max-inline-size:680px; max-block-size:90dvh; overflow:auto; padding:var(--spacing-lg); color:var(--control-center-text,var(--cv-text)); background:var(--control-center-surface,var(--cv-page-bg)); border:var(--border-width-hairline) solid var(--control-center-border,var(--cv-border)); border-radius:var(--shape-dialog-radius); }
 .agreement-signature-dialog > header { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); margin-block-end:var(--spacing-lg); }
 .agreement-signature-dialog > header h2 { font-size:inherit; margin:0; }
 .agreement-signature-dialog > footer { display:flex; justify-content:flex-end; gap:var(--spacing-md); margin-block-start:var(--spacing-lg); padding-block-start:var(--spacing-lg); }

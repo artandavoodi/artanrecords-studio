@@ -29,7 +29,7 @@ export function signingGuide({body,form,version,labels,arrow='',signatureReady=(
  const viewLine=()=>header.getBoundingClientRect().bottom+2*parseFloat(getComputedStyle(header).paddingBlockEnd||0);
  const arrowTarget=()=>step===panels.length?panels.length-1:direction==='up'?Math.max(0,step-1):alignedStep===step?Math.min(step+1,panels.length):step;
  function render(scroll=false){
-  if(scroll)alignedStep=step;
+  if(scroll){alignedStep=step;lastScroll=scrollOwner().scrollTop;}
   panels.forEach((panel,index)=>{panel.hidden=false;panel.dataset.guideActive=String(step===index);const stamp=panel.querySelector('.agreement-section-initials');stamp.hidden=!valid(index);stamp.textContent=valid(index)?labels.initialed.replace('{initials}',inputs[index].value):'';});final.hidden=false;previous.disabled=step===0;next.hidden=step===panels.length;next.disabled=step<panels.length&&!/^[A-Za-z]{1,8}$/.test(initials.value.trim());
   message.textContent=step<panels.length?labels.section.replace('{current}',step+1).replace('{total}',panels.length):firstMissing()<0?labels.final:labels.signature||labels.navigation;
   if(submit){const ready=Boolean(form.elements.signer?.value.trim())&&signatureReady();const rect=final.getBoundingClientRect(),atSignature=step===panels.length||(firstMissing()<0&&rect.top<Math.min(document.defaultView.innerHeight,scrollOwner().getBoundingClientRect().bottom)&&rect.bottom>viewLine());submit.hidden=!atSignature||!ready;submit.disabled=signingBlocked||firstMissing()>=0||!ready;initialsLabel.hidden=atSignature;}
@@ -38,7 +38,7 @@ export function signingGuide({body,form,version,labels,arrow='',signatureReady=(
   if(scroll){const target=step<panels.length?panels[step]:final;target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});(step<panels.length?target:form.elements.signer).focus({preventScroll:true});}
  }
  next.onclick=()=>{if(step<panels.length&&/^[A-Za-z]{1,8}$/.test(initials.value.trim())){direction='down';inputs[step].value=initials.value.trim();step++;if(step===panels.length&&firstMissing()>=0)step=firstMissing();render(true);}else initials.reportValidity();};previous.onclick=()=>{if(step){direction='up';step--;render(true);}};
- const focusPending=()=>{step=firstMissing()<0?panels.length:firstMissing();render(true);};full.onclick=()=>{step=arrowTarget();render(true);};
+ const focusPending=()=>{step=firstMissing()<0?panels.length:firstMissing();render(true);};full.onclick=()=>{const target=arrowTarget();if(target!==step)direction=target<step?'up':'down';step=target;render(true);};
  full.addEventListener('pointerenter',()=>render());full.addEventListener('focus',()=>render());
  initials.addEventListener('input',()=>render());initials.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();next.click();}});
  form.elements.signer?.addEventListener('input',()=>render());form.addEventListener('signaturechange',()=>render());
