@@ -21,6 +21,7 @@ export function bindNationalityPicker(select,{options,label,searchLabel,closeLab
  trigger.onclick=event=>{event.preventDefault();if(trigger.disabled)return;search.value='';render();dialog.showModal();trigger.setAttribute('aria-expanded','true');search.focus();};close.onclick=()=>dialog.close();search.oninput=render;
  dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(trigger.isConnected)trigger.focus({preventScroll:true});});
  dialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();dialog.close();return;}
   const buttons=[...list.querySelectorAll('[role=radio]')],index=buttons.indexOf(doc.activeElement),key=event.key;
   if(key==='Enter'&&event.target===search){event.preventDefault();if(buttons.length===1)buttons[0].click();return;}
   const next=key==='ArrowDown'?buttons[(index+1)%buttons.length]:key==='ArrowUp'?(index<0?buttons.at(-1):buttons[(index+buttons.length-1)%buttons.length]):key==='Home'&&event.target!==search?buttons[0]:key==='End'&&event.target!==search?buttons.at(-1):null;
