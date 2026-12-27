@@ -1,0 +1,14 @@
+{
+  "label":"Nationality",
+  "searchLabel":"Search nationalities",
+  "closeLabel":"Close nationality picker",
+  "emptyLabel":"No matching nationalities.",
+  "overrides":{
+    "IR":{
+      "label":"Iranian",
+      "icon":"core/identity/profile/iran-lion-sun.svg",
+      "source":"https://commons.wikimedia.org/wiki/File:State_flag_of_Iran_(1964%E2%80%931980).svg",
+      "license":"Public domain"
+    }
+  }
+}

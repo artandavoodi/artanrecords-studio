@@ -1,0 +1,12 @@
+.ui-nationality-trigger { display:flex; align-items:center; gap:var(--spacing-sm); inline-size:100%; min-inline-size:0; text-align:start; }
+.ui-nationality-value { display:flex; align-items:center; gap:var(--spacing-sm); min-inline-size:0; flex:1; }
+.ui-nationality-arrow { display:inline-flex; flex:none; }
+.ui-nationality-arrow :is(img,svg) { inline-size:var(--icon-size-sm); block-size:var(--icon-size-sm); }
+.ui-nationality-flag { display:inline-flex; align-items:center; justify-content:center; inline-size:var(--space-6); block-size:var(--icon-size-sm); object-fit:contain; flex:none; filter:none; }
+.ui-nationality-picker[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:var(--spacing-lg); overflow:hidden; }
+.ui-nationality-picker > header { display:flex; align-items:center; justify-content:space-between; gap:var(--spacing-lg); }
+.ui-nationality-picker h2 { margin:0; font-size:var(--font-size-lg); font-weight:var(--font-weight-regular); }
+.ui-nationality-picker > .ui-radio-list { max-block-size:50svh; overflow:auto; overscroll-behavior:contain; }
+.ui-nationality-picker .ui-radio-list__label { flex:1; min-inline-size:0; }
+.ui-nationality-picker > [role=status] { margin:0; font-size:var(--text-caption-size); }
+.ui-nationality-picker > [role=status]:empty { display:none; }
