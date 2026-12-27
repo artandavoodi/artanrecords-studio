@@ -8,7 +8,7 @@ export function bindNationalityPicker(select,{options,label,searchLabel,closeLab
  search.type='search';search.className='ui-field';search.setAttribute('aria-label',searchLabel);search.placeholder=searchLabel;list.className='ui-radio-list';list.setAttribute('role','radiogroup');list.setAttribute('aria-label',label);status.setAttribute('role','status');dialog.append(header,search,list,status);
  select.hidden=true;select.after(trigger);(select.form||select.parentElement).append(dialog);initializeClose?.(dialog);
  function flag(option){const node=doc.createElement(option.flagSrc?'img':'span');node.className='ui-nationality-flag';node.setAttribute('aria-hidden','true');if(option.flagSrc){node.src=option.flagSrc;node.alt='';}else node.textContent=option.flagText||'';return node;}
- function sync(){const option=options.find(option=>option.value===select.value)||options[0];value.replaceChildren();if(option){if(option.flagSrc||option.flagText)value.append(flag(option));value.append(doc.createTextNode(option.label));}trigger.disabled=select.disabled;trigger.setAttribute('aria-label',label+': '+(option?.label||''));}
+ function sync(){const option=options.find(option=>option.value===select.value)||{label:select.selectedOptions[0]?.textContent||label};value.replaceChildren();if(option.flagSrc||option.flagText)value.append(flag(option));value.append(doc.createTextNode(option.label));trigger.disabled=select.disabled;trigger.setAttribute('aria-label',label+': '+option.label);}
  function render(){
   const query=search.value.trim().toLocaleLowerCase(),visible=options.filter(option=>!query||option.label.toLocaleLowerCase().includes(query)||option.value.toLocaleLowerCase().includes(query));list.replaceChildren();status.textContent=visible.length?'':emptyLabel;
   for(const option of visible){
@@ -23,7 +23,7 @@ export function bindNationalityPicker(select,{options,label,searchLabel,closeLab
  dialog.addEventListener('keydown',event=>{
   const buttons=[...list.querySelectorAll('[role=radio]')],index=buttons.indexOf(doc.activeElement),key=event.key;
   if(key==='Enter'&&event.target===search){event.preventDefault();if(buttons.length===1)buttons[0].click();return;}
-  const next=key==='ArrowDown'?buttons[(index+1)%buttons.length]:key==='ArrowUp'?buttons[(index+buttons.length-1)%buttons.length]:key==='Home'&&event.target!==search?buttons[0]:key==='End'&&event.target!==search?buttons.at(-1):null;
+  const next=key==='ArrowDown'?buttons[(index+1)%buttons.length]:key==='ArrowUp'?(index<0?buttons.at(-1):buttons[(index+buttons.length-1)%buttons.length]):key==='Home'&&event.target!==search?buttons[0]:key==='End'&&event.target!==search?buttons.at(-1):null;
   if(next){event.preventDefault();next.focus();}
  });
  const reset=()=>doc.defaultView.queueMicrotask(sync);select.addEventListener('change',sync);select.form?.addEventListener('reset',reset);sync();
