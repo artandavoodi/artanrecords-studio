@@ -51,7 +51,7 @@
 .studio-editor-section-row .studio-editor-section { display:flex; justify-content:space-between; inline-size:100%; }
 [data-editor-divider][aria-pressed=false] { opacity:var(--state-opacity-muted); }
 .studio-editor-toolbar [data-editor-save] { margin-inline-start:auto; }
-.studio-editor-canvas { grid-column:1; grid-row:1; position:relative; min-inline-size:0; block-size:100%; overflow:hidden; background:var(--control-bg); }
+.studio-editor-canvas { grid-column:1; grid-row:1; background:var(--control-bg); }
 .studio-editor-empty { display:grid; align-content:center; justify-items:center; gap:var(--spacing-lg); min-block-size:100%; padding:var(--spacing-xl); box-sizing:border-box; text-align:center; }
 .studio-editor-empty p { margin:0; max-inline-size:var(--reading-width-sm); }
 .studio-editor-controls[hidden] { display:none; }
@@ -72,5 +72,4 @@ body:has([data-artist-editor][data-focus=true]) { overflow:hidden; }
 [data-artist-editor][data-focus=true] .studio-editor-toolbar { grid-row:1; }
 [data-artist-editor][data-focus=true] [data-editor-status] { grid-row:2; }
 [data-artist-editor][data-focus=true] .studio-editor-layout { grid-row:3; block-size:auto; min-block-size:0; }
-[data-artist-editor][data-focus=true] .studio-editor-canvas { block-size:100%; }
 [data-artist-editor][data-focus=true] [data-editor-explanation] { display:none; }
