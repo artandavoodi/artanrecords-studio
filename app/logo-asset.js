@@ -8,8 +8,8 @@ export function logoSvg(text){
  if(doc.querySelector('parsererror')||doc.doctype||svg.localName!=='svg'||svg.namespaceURI!==namespace)throw Error('Choose a valid transparent PNG or SVG.');
  const checkReference=value=>{const references=[...value.matchAll(/url\s*\(([^)]*)\)/gi)];if(/url\s*\(/i.test(value)&&!references.length||references.some(match=>!/^(['"]?)#[\w:.-]+\1$/.test(match[1].trim())))throw Error('Remove external references from the SVG.');};
  const cssError=()=>Error('Use simple SVG class, ID or shape styles with presentation properties only.');
- // Remove non-artwork before collecting styles, including styles inside editor metadata.
- for(const element of [...doc.querySelectorAll('*')])if(editors.has(element.namespaceURI)||element.namespaceURI===namespace&&element.localName==='metadata')element.remove();
+ // Editor metadata and legacy ICC declarations are not artwork or fetchable resources.
+ for(const element of [...doc.querySelectorAll('*')])if(editors.has(element.namespaceURI)||element.namespaceURI===namespace&&['metadata','color-profile'].includes(element.localName))element.remove();
  if(svg.querySelectorAll('*').length>10000)throw Error('Choose a simpler SVG.');
  const rules=new Map();let selectors=0,declarations=0,bindings=0,order=0,applications=0;
  const probe=doc.createElementNS(namespace,'g');
