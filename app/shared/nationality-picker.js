@@ -14,7 +14,7 @@ export function bindNationalityPicker(select,{options,label,searchLabel,closeLab
   const query=search.value.trim().toLocaleLowerCase(),visible=options.filter(option=>!query||option.label.toLocaleLowerCase().includes(query)||option.value.toLocaleLowerCase().includes(query));list.replaceChildren();status.textContent=visible.length?'':emptyLabel;
   for(const option of visible){
    const button=doc.createElement('button'),text=doc.createElement('span'),indicator=doc.createElement('span');button.type='button';button.className='ui-radio-list__item';button.setAttribute('role','radio');button.setAttribute('aria-label',option.label);button.setAttribute('aria-checked',String(option.value===select.value));button.tabIndex=option.value===select.value?0:-1;
-   const content=doc.createElement('span');content.className='ui-radio-list__content ui-nationality-option';if(option.flagSrc||option.flagText)content.append(flag(option));text.textContent=option.label;text.className='ui-radio-list__label';indicator.className='ui-radio-list__indicator';indicator.setAttribute('aria-hidden','true');content.append(text);button.append(content,indicator);
+   const content=doc.createElement('span');content.className='ui-nationality-option';if(option.flagSrc||option.flagText)content.append(flag(option));text.textContent=option.label;text.className='ui-radio-list__label';indicator.className='ui-radio-list__indicator';indicator.setAttribute('aria-hidden','true');content.append(text);button.append(content,indicator);
    button.onclick=()=>{select.value=option.value;select.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));dialog.close();};list.append(button);
   }
   if(!list.querySelector('[tabindex="0"]')&&list.firstElementChild)list.firstElementChild.tabIndex=0;
